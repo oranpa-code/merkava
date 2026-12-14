@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="מבצע שן סלע – משחק סימולציית טנק מרכבה סימן 3 ב&quot;ז בדפדפן">
+<meta name="description" content="מבצע שן סלע – משחק סימולציית טנק מרכבה סימן 4 בדפדפן">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%232c2c23%22/%3E%3Cpath d=%22M10 40h44l-4 8H14z%22 fill=%22%23c9b77a%22/%3E%3Cpath d=%22M20 30h22l6 10H16z%22 fill=%22%23e6d9a2%22/%3E%3Cpath d=%22M38 32l20-6%22 stroke=%22%23e6d9a2%22 stroke-width=%223%22/%3E%3C/svg%3E">
 <title>מבצע שן סלע | משחק טנק מרכבה</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;800&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
@@ -51,6 +51,7 @@ button.lase{background:#2c3a1e;border-color:#6f9a40;color:#c8ff9a}
 #hitM{position:absolute;top:28%;left:50%;transform:translateX(-50%);color:#ffd24a;font-weight:800;font-size:36px;text-shadow:0 0 14px #000,0 2px 4px #000;display:none}
 @media (hover:hover) and (pointer:fine){.pad{opacity:.55}.pad:hover{opacity:1}}
 </style>
+<style>.credit a{color:#e3cf8a;text-decoration:underline;text-underline-offset:2px}.credit a:hover{color:#fff3c4}</style>
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
@@ -66,9 +67,9 @@ button.lase{background:#2c3a1e;border-color:#6f9a40;color:#c8ff9a}
 </div>
 
 <div class="panel" id="panel">
-  <div class="head"><h1>מרכבה סימן 3 ב"ז</h1><button id="col" title="הסתר/הצג">−</button></div>
+  <div class="head"><h1>מרכבה סימן 4</h1><button id="col" title="הסתר/הצג">−</button></div>
   <div class="body">
-    <div class="sub">מיגון דור ד' · תותח 120 מ"מ · מודל אינטראקטיבי</div>
+    <div class="sub">תותח 120 מ"מ · מודל אינטראקטיבי</div>
     <div class="lbl"><span>צידוד צריח</span><span id="tv">0°</span></div>
     <input type="range" id="ts" min="-180" max="180" step="0.5" value="0">
     <div class="lbl"><span>הגבהת תותח</span><span id="ev">0.0°</span></div>
@@ -156,6 +157,8 @@ button.lase{background:#2c3a1e;border-color:#6f9a40;color:#c8ff9a}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SSAOPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Sky.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
 <script>
 (function(){
 const PI=Math.PI, D2R=PI/180;
@@ -434,11 +437,11 @@ function sprocket(){const g=new THREE.Group();g.add(cylZ(.29,.5,mPaint2));g.add(
   for(let k=0;k<5;k++){const a=k/5*PI*2;const h=cylZ(.04,.52,mDark,10);h.position.set(Math.cos(a)*.18,Math.sin(a)*.18,0);g.add(h);}return g}
 const WX=[-2.85,-1.72,-0.6,0.52,1.64,2.76];
 const SUSP=[];for(const s0 of[-1,1])for(const x of WX)SUSP.push({x,z:s0*1.55,s:s0,h:0,d:0,dv:0});
-const SUSP_UP=.26,SUSP_DN=.2;
+const SUSP_UP=.26,SUSP_DN=.2;let SUSP_E0=-3.6,SUSP_E1=3.55;
 // suspension displacement along one side (interpolated between road wheels, 0 at sprocket/idler)
 function suspD(side,x){const L=side<0?SUSP.slice(0,6):SUSP.slice(6);
-  if(x<=L[0].x){const f=(x-(-3.6))/(L[0].x+3.6);return f<=0?0:L[0].d*f;}
-  if(x>=L[5].x){const f=(3.55-x)/(3.55-L[5].x);return f<=0?0:L[5].d*f;}
+  if(x<=L[0].x){const f=(x-SUSP_E0)/(L[0].x-SUSP_E0);return f<=0?0:L[0].d*f;}
+  if(x>=L[5].x){const f=(SUSP_E1-x)/(SUSP_E1-L[5].x);return f<=0?0:L[5].d*f;}
   for(let i=0;i<5;i++)if(x<=L[i+1].x){const f=(x-L[i].x)/(L[i+1].x-L[i].x);return L[i].d+(L[i+1].d-L[i].d)*f;}return 0;}
 for(const s of[-1,1]){
   for(const x of WX){const w=roadWheel(.38);at(w,x,.44,s*TZ,gear);wheels.push({g:w,r:.38,s,road:true,x,y0:.44});}
@@ -947,7 +950,7 @@ function loop(){
   for(const w of wheels){w.g.rotation.z=-(w.s<0?tracks[0].off:tracks[1].off)/w.r;if(w.road)w.g.position.y=w.y0+suspD(w.s,w.x);}}
   else{for(const w of OBJ.wheels){w.g.rotation.z=-(w.s<0?tracks[0].off:tracks[1].off)/w.r;if(w.road)w.g.position.y=w.y0+suspD(w.s,w.x);}
     for(const tm of OBJ.trackMesh){const pa=tm.m.geometry.attributes.position,a2=pa.array,o=tm.orig;for(let i=0;i<a2.length;i+=3){const y=o[i+1];if(y<.55)a2[i+1]=y+suspD(tm.side,o[i+2])*(y<.15?1:(.55-y)/.4);}pa.needsUpdate=true;}
-    for(const tm of OBJ.trackTex)tm.t.offset.y=OBJ.TV*(tm.s<0?tracks[0].off:tracks[1].off);}
+    for(const tm of OBJ.trackTex)tm.t.offset.y=OBJ.TV*(tm.s<0?tracks[0].off:tracks[1].off);if(OBJ.links)OBJ.links();}
   // turret & gun
   const tq=has('KeyQ')-has('KeyE');
   if(document.activeElement!==ts)turretA+=tq*.75*dt*G.travMul();
@@ -1320,7 +1323,7 @@ function showBase(){
   const cards=MISSIONS.map((m,i)=>{const ok=unlocked(i),sN=save.stars[m.id]||0;
     return `<div class="gCard${ok?'':' lock'}" data-m="${i}"><div class="n">${i+1}. ${m.name}</div><div class="d">${ok?m.short:'🔒 נפתח אחרי המשימה הקודמת'}</div><div>${stars(sN)}</div></div>`;}).join('');
   const locked=LOCKED.map(L=>`<h3>${L.title} · בקרוב</h3><div class="gMis">${L.items.map(n=>`<div class="gCard lock"><div class="n">${n}</div><div class="d">🔒 בפיתוח</div></div>`).join('')}</div>`).join('');
-  openOv(`<h2>מבצע שן סלע</h2><div class="gSub">קמפיין שריון · מרכבה סימן 3 ב"ז${slotIdx>=0?` · משבצת שמירה ${slotIdx+1}`:''}</div>${statsHTML()}
+  openOv(`<h2>מבצע שן סלע</h2><div class="gSub">קמפיין שריון · מרכבה סימן 4${slotIdx>=0?` · משבצת שמירה ${slotIdx+1}`:''}</div>${statsHTML()}
     <h3>פרק א' – הכשרה</h3><div class="gMis">${cards}</div>${locked}
     <div class="gBtns">${M&&M.active?'<button class="pri" id="gResume">חזרה למשימה</button><button id="gAbort">נטישת המשימה</button>':''}<button id="gShop">חנות</button><button id="gFree">נסיעה חופשית</button><button id="gTitle">תפריט ראשי</button><button id="gReset" style="margin-inline-start:auto;opacity:.7">איפוס המשבצת</button></div>`,'base');
   ov.querySelectorAll('.gCard[data-m]').forEach(c=>c.onclick=()=>{const i=+c.dataset.m;if(unlocked(i))showBrief(i);});
@@ -1441,10 +1444,10 @@ body.touchOff .pad{display:none!important}body.touchOn .pad{display:grid!importa
 `;document.head.appendChild(tcss);
 const tEl=el('div',{id:'title'});document.body.appendChild(tEl);
 tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar b"></div>
- <div class="wrap"><div class="kick">מרכבה סימן 3 ב"ז · מיגון דור ד'</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
+ <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.5 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.6 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1500,13 +1503,15 @@ function subOpts(){
   wireBack();}
 function subAbout(){
   openSub('about',`<h2>אודות</h2>
-   <p><b>מבצע שן סלע</b> הוא משחק סימולציית שריון בדפדפן. אתה מפקד טנק מרכבה סימן 3 ב"ז עם מיגון דור ד', ועובר הכשרה, תרגיל גדודי ולבסוף לחימה בגזרה בדיונית.</p>
+   <p><b>מבצע שן סלע</b> הוא משחק סימולציית שריון בדפדפן. אתה מפקד טנק מרכבה סימן 4, ועובר הכשרה, תרגיל גדודי ולבסוף לחימה בגזרה בדיונית.</p>
    <h3>מה יש במשחק</h3>
    <p>קמפיין משימות עם כוכבים, XP, דרגות ומטבעות · מחשב ירי עם לזירה, רוח, קנט, טמפרטורה ולחץ ברומטרי · מודל נזק ל־6 מערכות ותיקון שטח · חנות שדרוגים · כוונת תותחן עם זום וסולם הגבהה.</p>
    <h3>שליטה</h3>
    <div class="kb"><span>W A S D</span><span>נסיעה ופנייה</span><span>Q E · R F</span><span>צידוד צריח · הגבהת תותח</span><span>C</span><span>עמדת תותחן (גרירה לכינון)</span>
    <span>L · V</span><span>לזירה · החלפת תחמושת</span><span>Space</span><span>ירי</span><span>X · M</span><span>תיקון שטח · בסיס והשהיה</span></div>
-   <h3>גרסה</h3><p>0.5 · גרסת פיתוח. פרק א' (הכשרה) זמין. פרקים ב' ו־ג' בפיתוח.<br>נבנה ב־Three.js ו־WebGL.</p>
+   <h3>קרדיטים</h3>
+   <p class="credit">מודל התלת־ממד של הטנק: <a href="https://sketchfab.com/3d-models/merkava-mk4-5720c5369ea24c71af475aff769ffa8b" target="_blank" rel="noopener"><bdi>"Merkava Mk4"</bdi></a> מאת <a href="https://sketchfab.com/arlassar" target="_blank" rel="noopener"><bdi>Arlassar</bdi></a> (Sketchfab), ברישיון <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"><bdi>CC BY 4.0</bdi></a>. המודל חולק לחלקים נעים (צריח, תותח, גלגלים וחוליות זחל), הוקטן ונדחס לשימוש במשחק.</p>
+   <h3>גרסה</h3><p>0.6 · גרסת פיתוח. פרק א' (הכשרה) זמין. פרקים ב' ו־ג' בפיתוח.<br>נבנה ב־Three.js ו־WebGL.</p>
    <p style="font-size:12px;color:#9f9a80">המשחק, הגזרות והכוחות שבו בדיוניים.</p>${backBtn}`);wireBack();}
 function doExit(){try{window.close();}catch(_){}
   tBye.innerHTML=`<div class="name">שן סלע</div><div style="font-size:18px">תודה ששיחקת, המפקד.</div><div style="color:#9f9a80;font-size:13px">אפשר לסגור את החלון עכשיו. אם הפעלת את הגרסה המקומית, סגור גם את החלון השחור של השרת.</div><div class="gBtns"><button id="tRet">חזרה לתפריט</button></div>`;
@@ -1541,7 +1546,58 @@ return{onFire,disperse,onHit,onMiss,update,startRepair,radio,esc,own,optState:()
 })();
 window._G=G;
 
-const OBJ={ready:false,wheels:[],trackTex:[],trackMesh:[],hatch:null,TV:0};
+const OBJ={ready:false,wheels:[],trackTex:[],trackMesh:[],hatch:null,TV:0,links:null};
+// ================= Licensed tank model: "Merkava Mk4" by Arlassar (Sketchfab), CC BY 4.0 =================
+(function(){
+ if(!THREE.GLTFLoader||typeof MeshoptDecoder==='undefined')return;
+ const ld=new THREE.GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+ ld.load('merkava_mk4.glb',g=>{
+  const root=g.scene.getObjectByName('mk4')||g.scene,M=root.userData||{};
+  if(!M.ring){console.warn('mk4: metadata missing');return;}
+  const parts={};root.traverse(o=>{if(o.isMesh)parts[o.name]=o;});
+  const maxAn=renderer.capabilities.getMaxAnisotropy();
+  root.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry;if(geo.attributes.uv&&!geo.attributes.uv2)geo.setAttribute('uv2',geo.attributes.uv);
+    o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+    const m=o.material;if(m&&!m.userData.mk4){m.userData.mk4=1;m.envMapIntensity=.75;m.aoMapIntensity=1;
+      for(const k of['map','normalMap','roughnessMap','metalnessMap','aoMap'])if(m[k])m[k].anisotropy=Math.min(8,maxAn);m.needsUpdate=true;}});
+  // hide the procedural tank, keep FX helpers
+  [body,gear].forEach(gr=>gr.traverse(o=>{if(o.isMesh||o.isLine)o.visible=false;}));
+  blob.visible=true;
+  const take=n=>{const m=parts[n];if(!m)return null;m.parent&&m.parent.remove(m);m.visible=true;return m;}; // node transform = mesh dequantization, keep it
+  // rig to the model's pivots (our frame: x forward, y up, z right)
+  turret.position.set(M.ring[0],0,0);
+  gunPivot.position.set(M.trun[0]-M.ring[0],M.trun[1],0);
+  recoil.position.set(0,0,0);
+  muzzle.position.set(M.muzzle[0]-M.trun[0]+.05,M.muzzle[1]-M.trun[1],0);
+  body.add(take('hull'));turret.add(take('turret'));
+  const gm=take('gun');if(gm)gunPivot.add(gm);recoil.add(take('barrel'));
+  // wheels
+  const road={'-1':[],'1':[]};
+  for(const w of M.wheels){const m=take(w.name);if(!m)continue;const piv=new THREE.Group();piv.position.set(w.c[0],w.c[1],w.c[2]);piv.add(m);gear.add(piv);
+    OBJ.wheels.push({g:piv,r:w.r,s:w.s,road:w.road,x:w.c[0],y0:w.c[1]});if(w.road)road[w.s].push(w.c[0]);
+    if(!w.road){if(w.c[0]<0)SUSP_E0=w.c[0];else SUSP_E1=w.c[0];}}
+  for(const s0 of[-1,1]){const xs=road[s0].sort((a,b)=>a-b);const L=SUSP.filter(c=>c.s===s0);if(xs.length===L.length)L.forEach((c,i)=>{c.x=xs[i];c.z=s0*M.linkZ;});}
+  // tracks: one model link instanced along the loop around the wheels, following the suspension
+  const lp=M.loop,n=lp.length,cum=[0];for(let i=0;i<n;i++){const a=lp[i],b=lp[(i+1)%n];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]));}
+  const TL2=cum[n],LUT2=3000,P2=new Float32Array(LUT2*2),A2=new Float32Array(LUT2);
+  for(let k=0,j=0;k<LUT2;k++){const d=k/LUT2*TL2;while(cum[j+1]<d)j++;const a=lp[j],b=lp[(j+1)%n],f=(d-cum[j])/(cum[j+1]-cum[j]||1);
+    P2[2*k]=a[0]+(b[0]-a[0])*f;P2[2*k+1]=a[1]+(b[1]-a[1])*f;A2[k]=Math.atan2(b[1]-a[1],b[0]-a[0]);}
+  // smooth the angles a little (hull polyline is faceted)
+  const A3=new Float32Array(LUT2);for(let k=0;k<LUT2;k++){let sx=0,sy=0;for(let q=-6;q<=6;q++){const t=A2[(k+q+LUT2)%LUT2];sx+=Math.cos(t);sy+=Math.sin(t);}A3[k]=Math.atan2(sy,sx);}
+  const TN2=Math.round(TL2/M.pitch),PIT=TL2/TN2,sc=PIT/M.pitch;
+  const lm=take('link');if(lm)lm.updateMatrix();const yB=P2[1];
+  const sides=lm?[-1,1].map(s0=>{const im=new THREE.InstancedMesh(lm.geometry,lm.material,TN2);im.castShadow=im.receiveShadow=true;im.frustumCulled=false;gear.add(im);return{im,s:s0};}):[];
+  const o3=new THREE.Object3D();
+  OBJ.links=()=>{for(const t of sides){const off=t.s<0?tracks[0].off:tracks[1].off;
+    for(let i=0;i<TN2;i++){const d=((i*PIT-off)%TL2+TL2)%TL2;const k=Math.floor(d/TL2*LUT2)%LUT2;const lx=P2[2*k],ly=P2[2*k+1];
+      const yy=ly<.5?ly+suspD(t.s,lx)*(ly<.14?1:(.5-ly)/.36):ly;
+      o3.position.set(lx,yy,t.s*M.linkZ);o3.rotation.set(0,0,A3[k]);o3.scale.set(sc,1,t.s<0?1:-1);o3.updateMatrix();o3.matrix.multiply(lm.matrix);t.im.setMatrixAt(i,o3.matrix);}
+    t.im.instanceMatrix.needsUpdate=true;}};
+  OBJ.links();
+  sightEye.set(.6,.5,.78);
+  OBJ.ready=true;window._mk4={M,TN2,PIT,parts:Object.keys(parts),P:parts,body,turret,gear,cam:camera,ctl:controls};
+ },undefined,e=>console.warn('mk4 model failed to load, using built-in tank',e));
+})();
 
 // ================= BMS — מענ"ק on the commander's display unit (יתו"ש) =================
 const BMS=(()=>{
