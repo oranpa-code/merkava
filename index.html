@@ -52,6 +52,7 @@ button.lase{background:#2c3a1e;border-color:#6f9a40;color:#c8ff9a}
 @media (hover:hover) and (pointer:fine){.pad{opacity:.55}.pad:hover{opacity:1}}
 </style>
 <style>.credit a{color:#e3cf8a;text-decoration:underline;text-underline-offset:2px}.credit a:hover{color:#fff3c4}</style>
+<style>.vlog{max-height:190px;overflow:auto;border:1px solid #4a4838;border-radius:8px;background:#1a1b16;padding:4px 10px;margin:6px 0}.vrow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #2e2e25;font-size:13px;line-height:1.55}.vrow:last-child{border-bottom:0}.vrow b{min-width:30px;color:#c9b77a}.vrow.cur b{color:#f1e3a6}.vrow span{color:#d8d4c2}</style>
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
@@ -289,7 +290,7 @@ const MDATA={
  m3T:[[115,-50],[70,85],[170,-45],[150,95],[240,-30],[210,100]],
  m3Mines:[[22,-1.4],[60,8.2],[80,22.5],[120,16],[132,8.2],[170,19.2]]
 };
-const ROCKS=[];
+const ROCKS=[],RPL=[],BPL=[],PROC_ENV=[];
 function nearCourse(x,z,r){
   const pts=[[0,0],...MDATA.m3CP];
   for(let i=0;i<pts.length-1;i++){const[ax,az]=pts[i],[bx,bz]=pts[i+1];const vx=bx-ax,vz=bz-az,L2=vx*vx+vz*vz;
@@ -299,13 +300,13 @@ function nearCourse(x,z,r){
   return false;}
 { const rocks=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),mat(0x8d7f67,{roughness:1,flatShading:true}),300);
   for(let i=0;i<300;i++){let x,z;do{x=(Math.random()-.5)*420;z=(Math.random()-.5)*420}while(Math.hypot(x,z)<30||nearCourse(x,z,14));
-    const s=.15+Math.pow(Math.random(),3)*1.7;if(s>.55)ROCKS.push({x,z,r:s*1.05});dm.position.set(x,heightAt(x,z)+s*.25,z);dm.scale.set(s*(.8+Math.random()*.7),s*(.45+Math.random()*.5),s);
+    const s=.15+Math.pow(Math.random(),3)*1.7;if(s>.55)ROCKS.push({x,z,r:s*1.05});RPL.push([x,z,s]);dm.position.set(x,heightAt(x,z)+s*.25,z);dm.scale.set(s*(.8+Math.random()*.7),s*(.45+Math.random()*.5),s);
     dm.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);dm.updateMatrix();rocks.setMatrixAt(i,dm.matrix);}
-  rocks.castShadow=rocks.receiveShadow=true;rocks.frustumCulled=false;scene.add(rocks);
+  rocks.castShadow=rocks.receiveShadow=true;rocks.frustumCulled=false;scene.add(rocks);PROC_ENV.push(rocks);
   const bush=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),mat(0x6f7448,{roughness:1,flatShading:true}),180);
   for(let i=0;i<180;i++){let x,z;do{x=(Math.random()-.5)*420;z=(Math.random()-.5)*420}while(Math.hypot(x,z)<30);
-    const s=.3+Math.random()*.7;dm.position.set(x,heightAt(x,z)+s*.35,z);dm.scale.set(s,s*.6,s);dm.rotation.set(0,Math.random()*6,0);dm.updateMatrix();bush.setMatrixAt(i,dm.matrix);}
-  bush.castShadow=true;bush.frustumCulled=false;scene.add(bush);
+    const s=.3+Math.random()*.7;BPL.push([x,z,s]);dm.position.set(x,heightAt(x,z)+s*.35,z);dm.scale.set(s,s*.6,s);dm.rotation.set(0,Math.random()*6,0);dm.updateMatrix();bush.setMatrixAt(i,dm.matrix);}
+  bush.castShadow=true;bush.frustumCulled=false;scene.add(bush);PROC_ENV.push(bush);
 }
 // firing-range targets (built per mission)
 const targets=[];let hits=0;
@@ -1447,7 +1448,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.6 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.7 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1501,6 +1502,15 @@ function subOpts(){
   let armed=false;tPanel.querySelector('#wipe').onclick=e=>{if(!armed){armed=true;e.target.textContent='לחץ שוב לאישור';return;}
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
+const VERSIONS=[
+ ['0.7','סביבה חדשה: קרקע מטקסטורות סרוקות של חול וחצץ עם מעברים טבעיים בין סוגי קרקע ובשיפועים; סלעים, אבנים ושיחים יבשים סרוקים מהמציאות; תאורת שמיים אמיתית (HDRI). הנכסים מ־Poly Haven.'],
+ ['0.6','מודל מרכבה סימן 4 מפורט ברישיון CC BY (Arlassar), עם צריח, תותח, גלגלים וחוליות זחל נעים. כתובת חדשה: shen-sela.pages.dev.'],
+ ['0.5','סאונד מלא שנוצר בזמן אמת: מנוע, זחלים, ירי, פגיעות, קשר. המשחק עלה לרשת.'],
+ ['0.4','מסך פתיחה, שמירה ב־3 משבצות ואפשרויות. קרקע עם גבעות שמשפיעה על המתלים, ומענ"ק על יתו"ש המפקד.'],
+ ['0.3','הפיכה למשחק: קמפיין "מבצע שן סלע" (פרק א\'), מודל נזק, XP, מטבעות וחנות. מחשב ירי עם לזירה, רוח, קנט ולחץ ברומטרי.'],
+ ['0.2','שדרוג גרפי: חומרים מציאותיים, שמיים פיזיקליים, צללים, אפקט ירי קולנועי וכוונת תותחן.'],
+ ['0.1','מודל תלת־ממד אינטראקטיבי: נסיעה, צידוד צריח, הגבהת תותח וזחלים מונפשים.']];
+const VER=VERSIONS[0][0];
 function subAbout(){
   openSub('about',`<h2>אודות</h2>
    <p><b>מבצע שן סלע</b> הוא משחק סימולציית שריון בדפדפן. אתה מפקד טנק מרכבה סימן 4, ועובר הכשרה, תרגיל גדודי ולבסוף לחימה בגזרה בדיונית.</p>
@@ -1510,8 +1520,13 @@ function subAbout(){
    <div class="kb"><span>W A S D</span><span>נסיעה ופנייה</span><span>Q E · R F</span><span>צידוד צריח · הגבהת תותח</span><span>C</span><span>עמדת תותחן (גרירה לכינון)</span>
    <span>L · V</span><span>לזירה · החלפת תחמושת</span><span>Space</span><span>ירי</span><span>X · M</span><span>תיקון שטח · בסיס והשהיה</span></div>
    <h3>קרדיטים</h3>
-   <p class="credit">מודל התלת־ממד של הטנק: <a href="https://sketchfab.com/3d-models/merkava-mk4-5720c5369ea24c71af475aff769ffa8b" target="_blank" rel="noopener"><bdi>"Merkava Mk4"</bdi></a> מאת <a href="https://sketchfab.com/arlassar" target="_blank" rel="noopener"><bdi>Arlassar</bdi></a> (Sketchfab), ברישיון <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"><bdi>CC BY 4.0</bdi></a>. המודל חולק לחלקים נעים (צריח, תותח, גלגלים וחוליות זחל), הוקטן ונדחס לשימוש במשחק.</p>
-   <h3>גרסה</h3><p>0.6 · גרסת פיתוח. פרק א' (הכשרה) זמין. פרקים ב' ו־ג' בפיתוח.<br>נבנה ב־Three.js ו־WebGL.</p>
+   <p class="credit"><b>פיתוח המשחק:</b> <bdi dir="ltr">Claude (Anthropic)</bdi>, באמצעות פרנפס.</p>
+   <p class="credit"><b>מודל הטנק:</b> <a href="https://sketchfab.com/3d-models/merkava-mk4-5720c5369ea24c71af475aff769ffa8b" target="_blank" rel="noopener"><bdi>"Merkava Mk4"</bdi></a> מאת <a href="https://sketchfab.com/arlassar" target="_blank" rel="noopener"><bdi>Arlassar</bdi></a> (Sketchfab), ברישיון <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"><bdi>CC BY 4.0</bdi></a>. המודל חולק לחלקים נעים, הוקטן ונדחס לשימוש במשחק.</p>
+   <p class="credit"><b>סביבה:</b> טקסטורות קרקע, סלעים, שיחים ושמיים מ־<a href="https://polyhaven.com" target="_blank" rel="noopener"><bdi>Poly Haven</bdi></a> (רישיון <bdi>CC0</bdi>).</p>
+   <p class="credit"><b>מנוע:</b> <bdi dir="ltr">Three.js + WebGL</bdi>.</p>
+   <h3>גרסה ${VER} · יומן עדכונים</h3>
+   <div class="vlog">${VERSIONS.map(([v,t],k)=>`<div class="vrow${k?'':' cur'}"><b><bdi>${v}</bdi></b><span>${t}</span></div>`).join('')}</div>
+   <p style="font-size:12px;color:#9f9a80">גרסת פיתוח · פרק א' (הכשרה) זמין, פרקים ב' ו־ג' בפיתוח.</p>
    <p style="font-size:12px;color:#9f9a80">המשחק, הגזרות והכוחות שבו בדיוניים.</p>${backBtn}`);wireBack();}
 function doExit(){try{window.close();}catch(_){}
   tBye.innerHTML=`<div class="name">שן סלע</div><div style="font-size:18px">תודה ששיחקת, המפקד.</div><div style="color:#9f9a80;font-size:13px">אפשר לסגור את החלון עכשיו. אם הפעלת את הגרסה המקומית, סגור גם את החלון השחור של השרת.</div><div class="gBtns"><button id="tRet">חזרה לתפריט</button></div>`;
@@ -1597,6 +1612,95 @@ const OBJ={ready:false,wheels:[],trackTex:[],trackMesh:[],hatch:null,TV:0,links:
   sightEye.set(.6,.5,.78);
   OBJ.ready=true;window._mk4={M,TN2,PIT,parts:Object.keys(parts),P:parts,body,turret,gear,cam:camera,ctl:controls};
  },undefined,e=>console.warn('mk4 model failed to load, using built-in tank',e));
+})();
+
+
+// ================= ENVIRONMENT v0.7 — scanned CC0 assets from Poly Haven =================
+const ENVX=(()=>{
+ const BASE='env/',GLB='env/env.glb';
+ const TLd=new THREE.TextureLoader(),an=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ let gDone=0,gm=null;const gOk=()=>{if(++gDone===6&&gm)ground.material=gm;};
+ const tx=(f,srgb)=>{const t=TLd.load(BASE+f,gOk);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=an;if(srgb)t.encoding=THREE.sRGBEncoding;return t;};
+ // ---- ground: two scanned PBR layers, world-space UVs, anti-tiling, slope & noise blend
+ const A={d:tx('aerial_sand_diff.webp',1),n:tx('aerial_sand_nor.webp'),r:tx('aerial_sand_arm.webp')};
+ const B={d:tx('dry_ground_rocks_diff.webp',1),n:tx('dry_ground_rocks_nor.webp'),r:tx('dry_ground_rocks_arm.webp')};
+ gm=new THREE.MeshStandardMaterial({map:A.d,normalMap:A.n,roughnessMap:A.r,roughness:1,metalness:0,envMapIntensity:.7});
+ gm.normalScale.set(1.15,1.15);
+ const U={tDB:{value:B.d},tNB:{value:B.n},tRB:{value:B.r},uTint:{value:new THREE.Color(1.04,.97,.86)}};
+ gm.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+  s.vertexShader='varying vec3 vGW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vGW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  s.fragmentShader=`varying vec3 vGW;uniform sampler2D tDB,tNB,tRB;uniform vec3 uTint;
+vec2 gUA,gUB,gUA2,gUB2;float gM,gT;
+float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}
+float gf(vec2 p){return gn(p)*.5+gn(p*2.03+7.1)*.3+gn(p*4.11+3.3)*.2;}
+`+s.fragmentShader;
+  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`{vec2 wq=vec2(vGW.x,-vGW.z);
+ gUA=wq/7.5;gUB=wq/3.0;gUA2=gUA*.41+vec2(.37,.11);gUB2=gUB*.43+vec2(.71,.29);
+ gT=smoothstep(.3,.7,gn(wq*.023));
+ vec3 wn0=normalize((vec4(vNormal,0.)*viewMatrix).xyz);
+ gM=clamp(smoothstep(.5,.72,gf(wq*.028))+smoothstep(.05,.18,1.-wn0.y),0.,1.);
+ vec4 ca=mapTexelToLinear(mix(texture2D(map,gUA),texture2D(map,gUA2),gT));
+ vec4 cb=mapTexelToLinear(mix(texture2D(tDB,gUB),texture2D(tDB,gUB2),gT));
+ vec4 tc=mix(ca,cb,gM);
+ float ao=mix(mix(texture2D(roughnessMap,gUA).r,texture2D(roughnessMap,gUA2).r,gT),mix(texture2D(tRB,gUB).r,texture2D(tRB,gUB2).r,gT),gM);
+ tc.rgb*=(.84+.32*gf(wq*.006))*uTint*mix(1.,ao,.7);
+ diffuseColor*=tc;}`);
+  s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`float roughnessFactor=roughness;
+ {float ra=mix(texture2D(roughnessMap,gUA).g,texture2D(roughnessMap,gUA2).g,gT),rb=mix(texture2D(tRB,gUB).g,texture2D(tRB,gUB2).g,gT);roughnessFactor*=mix(ra,rb,gM);}`);
+  s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`{vec3 na=mix(texture2D(normalMap,gUA).xyz,texture2D(normalMap,gUA2).xyz,gT),nb=mix(texture2D(tNB,gUB).xyz,texture2D(tNB,gUB2).xyz,gT);
+ vec3 mapN=mix(na,nb,gM)*2.-1.;mapN.xy*=normalScale;float fd=smoothstep(140.,30.,length(vGW-cameraPosition));mapN.xy*=fd;
+ normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);}`);
+ };
+ gm.customProgramCacheKey=()=>'ground07';
+ if(gDone===6)ground.material=gm;
+ // ---- sky light from a real HDRI (Goegap, Poly Haven), packed as RGBE in two PNGs
+ Promise.all(['sky_rgb.png','sky_e.png'].map(f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=BASE+f;}))).then(([ir,ie])=>{
+  const W=ir.width,H=ir.height,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c2=cv.getContext('2d',{willReadFrequently:true});
+  c2.drawImage(ir,0,0);const r=c2.getImageData(0,0,W,H).data;c2.clearRect(0,0,W,H);c2.drawImage(ie,0,0);const e=c2.getImageData(0,0,W,H).data;
+  const f=new Float32Array(W*H*4);for(let i=0;i<W*H;i++){const k=Math.pow(2,e[i*4]-136);f[i*4]=r[i*4]*k;f[i*4+1]=r[i*4+1]*k;f[i*4+2]=r[i*4+2]*k;f[i*4+3]=1;}
+  const t=new THREE.DataTexture(f,W,H,THREE.RGBAFormat,THREE.FloatType);t.flipY=true;t.mapping=THREE.EquirectangularReflectionMapping;t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.encoding=THREE.LinearEncoding;t.needsUpdate=true;
+  const pm=new THREE.PMREMGenerator(renderer);const rt=pm.fromEquirectangular(t);pm.dispose();t.dispose();
+  scene.environment=rt.texture;
+ }).catch(e=>console.warn('env sky',e));
+ // ---- scanned rocks, stones and dry shrubs, instanced
+ if(!THREE.GLTFLoader||typeof MeshoptDecoder==='undefined')return{};
+ const ld=new THREE.GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+ ld.load(GLB,g=>{
+  const root=g.scene.getObjectByName('env')||g.scene;const meta=(root.userData||{}).variants||[];
+  root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const V2={};for(const v of meta){const n=root.getObjectByName(v.name);if(!n)continue;const parts=[];
+   n.traverse(o=>{if(o.isMesh){const m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);parts.push({o,m});
+     const mt=o.material;if(mt&&!mt.userData.e7){mt.userData.e7=1;mt.envMapIntensity=.8;
+       if(v.cat==='bush'||v.cat==='branch'){mt.color.multiply(new THREE.Color(1.35,1.22,.86));mt.side=THREE.DoubleSide;}
+       if(v.cat==='boulder'||v.cat==='stone'){mt.color.multiply(new THREE.Color(.98,.93,.86));}}}});
+   (V2[v.cat]=V2[v.cat]||[]).push({v,parts,list:[]});}
+  const rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x);};
+  const put=(cat,i,x,z,scale,sink,tilt)=>{const arr=V2[cat];if(!arr||!arr.length)return;const it=arr[Math.floor(rnd(i,1)*arr.length)%arr.length];
+   const y=heightAt(x,z);dm.position.set(x,y-sink*scale,z);dm.rotation.set((rnd(i,3)-.5)*tilt,rnd(i,2)*6.283,(rnd(i,4)-.5)*tilt);dm.scale.setScalar(scale);dm.updateMatrix();it.list.push(dm.matrix.clone());};
+  const hx=v=>Math.max(v.size[0],v.size[2])/2;
+  // boulders at the collision rocks' spots, sized to their collision radius; small rocks use the small boulder
+  RPL.forEach(([x,z,s],i)=>{const big=s>.55;const arr=V2.boulder;if(!arr)return;
+   if(big){const it=arr[Math.floor(rnd(i,1)*arr.length)%arr.length];const k=(s*1.05*.95)/hx(it.v);
+     const y=heightAt(x,z);dm.position.set(x,y-.06*k,z);dm.rotation.set(0,rnd(i,2)*6.283,0);dm.scale.setScalar(k);dm.updateMatrix();it.list.push(dm.matrix.clone());}
+   else{const it=arr.find(a=>a.v.size[1]<.7)||arr[0];const k=s/hx(it.v)*1.1;const y=heightAt(x,z);dm.position.set(x,y-.05*k,z);dm.rotation.set(0,rnd(i,2)*6.283,0);dm.scale.setScalar(k);dm.updateMatrix();it.list.push(dm.matrix.clone());}});
+  // shrubs at the old bush spots + extra dry branches
+  BPL.forEach(([x,z,s],i)=>{put(rnd(i,7)<.85?'bush':'branch',i+1000,x,z,1.6+s*2.2,.02,.1);});
+  // scattered stones: dense near the training area, sparser further out
+  for(let i=0;i<2600;i++){const a=rnd(i,11)*6.283,rr=8+Math.pow(rnd(i,12),1.6)*230;const x=Math.cos(a)*rr+40,z=Math.sin(a)*rr;
+   if(nearCourse(x,z,3.5))continue;put('stone',i+5000,x,z,1.2+rnd(i,13)*3.2,.25,1.2);}
+  for(let i=0;i<260;i++){const a=rnd(i,21)*6.283,rr=20+rnd(i,22)*260;const x=Math.cos(a)*rr+40,z=Math.sin(a)*rr;
+   if(nearCourse(x,z,9))continue;put('bush',i+9000,x,z,1.2+rnd(i,23)*1.8,.02,.1);}
+  let tris=0;
+  for(const cat in V2)for(const it of V2[cat]){if(!it.list.length)continue;
+   for(const {o,m} of it.parts){const im=new THREE.InstancedMesh(o.geometry,o.material,it.list.length);
+    it.list.forEach((M,j)=>{const mm=new THREE.Matrix4().multiplyMatrices(M,m);im.setMatrixAt(j,mm);});
+    im.castShadow=cat!=='stone';im.receiveShadow=true;im.frustumCulled=false;scene.add(im);
+    tris+=(o.geometry.index?o.geometry.index.count/3:0)*it.list.length;}}
+  PROC_ENV.forEach(m=>m.visible=false);
+  window._env={tris,counts:Object.fromEntries(Object.entries(V2).map(([k,a])=>[k,a.reduce((n,x)=>n+x.list.length,0)]))};
+ },undefined,e=>console.warn('env assets failed to load, keeping built-in scenery',e));
+ return{};
 })();
 
 // ================= BMS — מענ"ק on the commander's display unit (יתו"ש) =================

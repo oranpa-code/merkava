@@ -10,9 +10,15 @@
 - מתלים שעוקבים אחרי הקרקע, ומענ"ק (מסך מפקד) עם מפה
 - סאונד מלא שנוצר בזמן אמת
 
-נבנה ב־Three.js ו־WebGL. הקוד ב־`index.html` והמודל ב־`merkava_mk4.glb`, בלי שלב בנייה.
+נבנה ב־Three.js ו־WebGL. הקוד ב־`index.html`, מודל הטנק ב־`merkava_mk4.glb` והסביבה ב־`env/`, בלי שלב בנייה.
 
 ## קרדיטים
 
 מודל הטנק מבוסס על "[Merkava Mk4](https://sketchfab.com/3d-models/merkava-mk4-5720c5369ea24c71af475aff769ffa8b)" מאת [Arlassar](https://sketchfab.com/arlassar), ברישיון [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). המודל חולק לחלקים נעים (צריח, תותח, גלגלים וחוליות זחל), הוקטן ונדחס לשימוש במשחק.
+
+טקסטורות הקרקע, הסלעים, השיחים ותאורת השמיים (בתיקייה `env/`) מ־[Poly Haven](https://polyhaven.com), ברישיון CC0.
+
+פיתוח המשחק: Claude (Anthropic), באמצעות פרנפס.
+
+יומן הגרסאות המלא מופיע במסך "אודות" במשחק.
 המשחק, הגזרות והכוחות שבו בדיוניים.
