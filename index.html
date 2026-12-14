@@ -656,6 +656,7 @@ blob.renderOrder=1;scene.add(blob);noAO.push(blob);
 function addMarks(){for(const s of[-1,1]){const p=tank.localToWorld(V(0,0,s*TZ));dm.position.set(p.x,p.y+.03,p.z);dm.rotation.set(0,heading,0);dm.scale.set(1,1,1);dm.updateMatrix();marks.setMatrixAt(mi,dm.matrix);mi=(mi+1)%MARKS;}marks.instanceMatrix.needsUpdate=true;}
 
 // ---------- state & UI ----------
+let thr=0,steer=0,tvel=0,evel=0;
 let v=0,omega=0,heading=0,turretA=0,elev=0,stab=false,hatchOpen=false,hatchT=0,recoilT=1,reload=0,flashT=0,shake=0,punch=0,slopeP=0,slopeR=0,exT=0;
 const rock={z:0,vz:0,x:0,vx:0};
 const keys=new Set(), has=k=>keys.has(k)?1:0;
@@ -923,11 +924,13 @@ function loop(){
   const st=(has('KeyA')||has('ArrowLeft'))-(has('KeyD')||has('ArrowRight'));
   const v0=v;
   const imm=G.immobile(),climb=Math.max(0,Math.sin(slopeP)*Math.sign(v||fwd)),sM=G.spdMul()*Math.max(.12,1-climb*2.3);
-  if(fwd&&!imm){const braking=Math.abs(v)>.1&&Math.sign(v)!==fwd;v+=fwd*(braking?9:3.2*G.accMul())*dt;}
-  else{const b=(imm?14:4)*dt;v=Math.abs(v)<=b?0:v-Math.sign(v)*b;}
+  thr+=((imm?0:fwd)-thr)*Math.min(1,(fwd?3.2:6)*dt);steer+=((imm?0:st)-steer)*Math.min(1,(st?2.6:4.5)*dt);
+  {const vmax=(v>=0?16.7:5.5)*sM,vr=Math.min(1,Math.abs(v)/Math.max(vmax,.1));
+   if(Math.abs(thr)>.02&&!imm){const braking=Math.abs(v)>.25&&Math.sign(v)!==Math.sign(thr);v+=thr*(braking?8.5:3.4*G.accMul()*(1-.72*vr*vr))*dt;}
+   const drag=(imm?14:(fwd?.15:1.5+Math.abs(v)*.09))*dt;v=Math.abs(v)<=drag?0:v-Math.sign(v)*drag;}
   if(fwd||Math.abs(v)>.4)v-=9.8*Math.sin(slopeP)*dt*.8;   // gravity along the slope (brakes hold when idle)
   v=Math.max(-5.5*sM,Math.min(16.7*sM,v));
-  const tgtW=imm?0:st*(.75-.35*Math.min(1,Math.abs(v)/16.7))*Math.min(1,.4+sM*.6);omega+=(tgtW-omega)*Math.min(1,4*dt);
+  const tgtW=imm?0:steer*(.72-.34*Math.min(1,Math.abs(v)/16.7))*Math.min(1,.4+sM*.6);omega+=(tgtW-omega)*Math.min(1,3*dt);
   heading+=omega*dt;
   const dx=Math.cos(heading)*v*dt,dz=-Math.sin(heading)*v*dt;
   tank.position.x+=dx;tank.position.z+=dz;camera.position.x+=dx;camera.position.z+=dz;controls.target.x+=dx;controls.target.z+=dz;
@@ -954,11 +957,11 @@ function loop(){
     for(const tm of OBJ.trackTex)tm.t.offset.y=OBJ.TV*(tm.s<0?tracks[0].off:tracks[1].off);if(OBJ.links)OBJ.links();}
   // turret & gun
   const tq=has('KeyQ')-has('KeyE');
-  if(document.activeElement!==ts)turretA+=tq*.75*dt*G.travMul();
+  if(document.activeElement!==ts){tvel+=(tq*.75*G.travMul()-tvel)*Math.min(1,(tq?5:9)*dt);if(Math.abs(tvel)<1e-4)tvel=0;turretA+=tvel*dt;}else tvel=0;
   if(stab)turretA-=omega*dt;
   turretA=wrap(turretA);FCS.tick(dt);turret.rotation.y=turretA+FCS.az;
   const eq=has('KeyR')-has('KeyF');
-  if(document.activeElement!==es)elev+=eq*.3*dt;
+  if(document.activeElement!==es){evel+=(eq*.3-evel)*Math.min(1,(eq?6:10)*dt);if(Math.abs(evel)<1e-4)evel=0;elev+=evel*dt;}else evel=0;
   elev=Math.max(-5*D2R,Math.min(20*D2R,elev));gunPivot.rotation.z=Math.max(-5*D2R,Math.min(20*D2R,elev+FCS.el));
   sightPivot.position.copy(gunPivot.position);sightPivot.rotation.set(0,-FCS.az,elev);
   // hatch
@@ -1448,7 +1451,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.7.1 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.8 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1503,6 +1506,7 @@ function subOpts(){
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
 const VERSIONS=[
+ ['0.8','שליטה חלקה יותר: האצה, האטה והיגוי הדרגתיים, וצידוד והגבהה עם תאוצה רכה. שיפור ביצועים: הסביבה מחולקת לאזורים, ורק מה שבשדה הראייה מצויר (גם בצללים). מענ"ק: צלמית הטנק מסתובבת עם התובה, והצריח והקנה מוצגים עליה בזמן אמת.'],
  ['0.7.1','תיקון: נסגר חור בגג התובה מול הצריח, שנחשף כשהצריח מסתובב.'],
  ['0.7','סביבה חדשה: קרקע מטקסטורות סרוקות של חול וחצץ עם מעברים טבעיים בין סוגי קרקע ובשיפועים; סלעים, אבנים ושיחים יבשים סרוקים מהמציאות; תאורת שמיים אמיתית (HDRI). הנכסים מ־Poly Haven.'],
  ['0.6','מודל מרכבה סימן 4 מפורט ברישיון CC BY (Arlassar), עם צריח, תותח, גלגלים וחוליות זחל נעים. כתובת חדשה: shen-sela.pages.dev.'],
@@ -1701,8 +1705,15 @@ float gf(vec2 p){return gn(p)*.5+gn(p*2.03+7.1)*.3+gn(p*4.11+3.3)*.2;}
   let tris=0;
   for(const cat in V2)for(const it of V2[cat]){if(!it.list.length)continue;
    for(const {o,m} of it.parts){const im=new THREE.InstancedMesh(o.geometry,o.material,it.list.length);
-    it.list.forEach((M,j)=>{const mm=new THREE.Matrix4().multiplyMatrices(M,m);im.setMatrixAt(j,mm);});
-    im.castShadow=cat!=='stone';im.receiveShadow=true;im.frustumCulled=false;scene.add(im);
+    im.dispose();
+    o.geometry.computeBoundingSphere();const gr=o.geometry.boundingSphere.radius+o.geometry.boundingSphere.center.length();
+    const cells=new Map();for(const M of it.list){const k=Math.floor(M.elements[12]/60)+':'+Math.floor(M.elements[14]/60);(cells.get(k)||cells.set(k,[]).get(k)).push(M);}
+    for(const arr of cells.values()){const gw=new THREE.BufferGeometry();for(const a in o.geometry.attributes)gw.setAttribute(a,o.geometry.attributes[a]);gw.setIndex(o.geometry.index);
+     const c=new THREE.Vector3();arr.forEach(M=>{c.x+=M.elements[12];c.y+=M.elements[13];c.z+=M.elements[14];});c.multiplyScalar(1/arr.length);
+     let rad=0;const sc=new THREE.Vector3();arr.forEach(M=>{sc.setFromMatrixScale(M);rad=Math.max(rad,Math.hypot(M.elements[12]-c.x,M.elements[13]-c.y,M.elements[14]-c.z)+gr*Math.max(sc.x,sc.y,sc.z)*1.5);});
+     gw.boundingSphere=new THREE.Sphere(c,rad+1);
+     const ci=new THREE.InstancedMesh(gw,o.material,arr.length);arr.forEach((M,j)=>{ci.setMatrixAt(j,new THREE.Matrix4().multiplyMatrices(M,m));});
+     ci.castShadow=cat!=='stone';ci.receiveShadow=true;ci.frustumCulled=true;scene.add(ci);}
     tris+=(o.geometry.index?o.geometry.index.count/3:0)*it.list.length;}}
   PROC_ENV.forEach(m=>m.visible=false);
   window._env={tris,counts:Object.fromEntries(Object.entries(V2).map(([k,a])=>[k,a.reduce((n,x)=>n+x.list.length,0)]))};
@@ -1791,17 +1802,22 @@ body.titleOn #bms{display:none!important}
    const hy=heading-th,gy=heading+turretA+FCS.az-th,gl=Math.min(W,H)*.32;
    ctx.strokeStyle='#7fd8ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx+Math.cos(-gy)*gl,ty+Math.sin(-gy)*gl);ctx.stroke();
    ctx.fillStyle='#7fd8ff';ctx.beginPath();ctx.arc(tx+Math.cos(-gy)*gl,ty+Math.sin(-gy)*gl,4,0,PI*2);ctx.fill();
-   ctx.strokeStyle='#4fa3ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx+Math.cos(-hy)*30,ty+Math.sin(-hy)*30);ctx.stroke();
-   ctx.fillStyle='rgba(40,110,220,.9)';ctx.strokeStyle='#cfe6ff';ctx.lineWidth=2.5;ctx.fillRect(tx-17,ty-11,34,22);ctx.strokeRect(tx-17,ty-11,34,22);
-   ctx.beginPath();ctx.ellipse(tx,ty,11,5.5,0,0,PI*2);ctx.stroke();
+   ctx.save();ctx.translate(tx,ty);ctx.scale(1.35,1.35);ctx.rotate(-hy);   // hull, in the same frame as the map
+   ctx.fillStyle='rgba(10,30,60,.9)';ctx.fillRect(-19,-13,38,6);ctx.fillRect(-19,7,38,6);
+   ctx.fillStyle='rgba(40,110,220,.95)';ctx.strokeStyle='#cfe6ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-17,-8);ctx.lineTo(13,-8);ctx.lineTo(19,-4);ctx.lineTo(19,4);ctx.lineTo(13,8);ctx.lineTo(-17,8);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.restore();
+   ctx.save();ctx.translate(tx,ty);ctx.scale(1.35,1.35);ctx.rotate(-gy);   // turret & gun
+   ctx.fillStyle='#cfe6ff';ctx.fillRect(4,-1.8,24,3.6);
+   ctx.fillStyle='rgba(25,80,175,1)';ctx.strokeStyle='#e6f2ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(8,-4);ctx.lineTo(4,-8);ctx.lineTo(-9,-8);ctx.lineTo(-11,-5);ctx.lineTo(-11,5);ctx.lineTo(-9,8);ctx.lineTo(4,8);ctx.lineTo(8,4);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.restore();
    // north arrow & scale
    const nx=W-34,ny=36,na=th-PI/2;ctx.strokeStyle='#e6e0c4';ctx.fillStyle='#e6e0c4';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(nx-Math.cos(na)*16,ny-Math.sin(na)*16);ctx.lineTo(nx+Math.cos(na)*16,ny+Math.sin(na)*16);ctx.stroke();
    ctx.beginPath();ctx.arc(nx+Math.cos(na)*16,ny+Math.sin(na)*16,4,0,PI*2);ctx.fill();ctx.font='bold 15px monospace';ctx.fillText('N',nx+Math.cos(na)*30,ny+Math.sin(na)*30);
    const bar=50*k;ctx.fillRect(18,H-20,bar,4);ctx.textAlign='left';ctx.font='13px monospace';ctx.fillText('50 m',22+bar,H-17);
    // status line
    const E=645000+Math.round(cx),Nn=3460000-Math.round(cz);
-   st.innerHTML=`<span>E ${E}</span><span>N ${Nn}</span><span>SCL ${half*2}m</span><span>HDG ${az(Math.cos(heading),-Math.sin(heading)).toFixed(0).padStart(3,'0')}°</span><span>GUN ${az(Math.cos(heading+turretA),-Math.sin(heading+turretA)).toFixed(0).padStart(3,'0')}°</span><span>RNG ${fs.valid?String(Math.round(fs.R)).padStart(4,'0'):'----'}</span>`;}
- function tick(dt){t+=dt;if(laseFlash>0)laseFlash=Math.max(0,laseFlash-dt*1.6);if(!on||T_on())return;acc+=dt;if(acc<1/14)return;acc=0;draw();}
+   st.innerHTML=`<span>E ${E}</span><span>N ${Nn}</span><span>SCL ${half*2}m</span><span>HDG ${az(Math.cos(heading),-Math.sin(heading)).toFixed(0).padStart(3,'0')}°</span><span>GUN ${az(Math.cos(heading+turretA+FCS.az),-Math.sin(heading+turretA+FCS.az)).toFixed(0).padStart(3,'0')}°</span><span>RNG ${fs.valid?String(Math.round(fs.R)).padStart(4,'0'):'----'}</span>`;}
+ function tick(dt){t+=dt;if(laseFlash>0)laseFlash=Math.max(0,laseFlash-dt*1.6);if(!on||T_on())return;acc+=dt;if(acc<1/30)return;acc=0;draw();}
  const T_on=()=>document.body.classList.contains('titleOn');
  function toggle(force){on=force===undefined?!on:force;box.classList.toggle('off',!on);const b=document.getElementById('bmsB');if(b)b.classList.toggle('on',on);}
  box.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>{const k2=b.dataset.k;
