@@ -53,6 +53,13 @@ button.lase{background:#2c3a1e;border-color:#6f9a40;color:#c8ff9a}
 </style>
 <style>.credit a{color:#e3cf8a;text-decoration:underline;text-underline-offset:2px}.credit a:hover{color:#fff3c4}</style>
 <style>.vlog{max-height:190px;overflow:auto;border:1px solid #4a4838;border-radius:8px;background:#1a1b16;padding:4px 10px;margin:6px 0}.vrow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #2e2e25;font-size:13px;line-height:1.55}.vrow:last-child{border-bottom:0}.vrow b{min-width:38px;color:#c9b77a}.vrow.cur b{color:#f1e3a6}.vrow span{color:#d8d4c2}</style>
+<style>
+#title .panel2{box-sizing:border-box;max-height:calc(85vh - 24px)!important;scrollbar-width:thin;scrollbar-color:#a8986a rgba(0,0,0,.25)}
+#title .panel2::-webkit-scrollbar,.vlog::-webkit-scrollbar{width:8px}#title .panel2::-webkit-scrollbar-thumb,.vlog::-webkit-scrollbar-thumb{background:#a8986a;border-radius:4px}#title .panel2::-webkit-scrollbar-track,.vlog::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}
+.vlog{scrollbar-width:thin;scrollbar-color:#a8986a rgba(0,0,0,.25)}
+#title .foot{color:#efe6c4!important;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);background:rgba(10,10,8,.45);padding:5px 10px;border-radius:6px}
+@media (hover:hover) and (pointer:fine){body:not(.touchOn) .pad{display:none!important}}
+</style>
 </head>
 <body>
 <canvas id="c" tabindex="0"></canvas>
@@ -72,9 +79,9 @@ button.lase{background:#2c3a1e;border-color:#6f9a40;color:#c8ff9a}
   <div class="body">
     <div class="sub">תותח 120 מ"מ · מודל אינטראקטיבי</div>
     <div class="lbl"><span>צידוד צריח</span><span id="tv">0°</span></div>
-    <input type="range" id="ts" min="-180" max="180" step="0.5" value="0">
+    <input type="range" dir="ltr" style="direction:ltr" id="ts" min="-180" max="180" step="0.5" value="0">
     <div class="lbl"><span>הגבהת תותח</span><span id="ev">0.0°</span></div>
-    <input type="range" id="es" min="-5" max="20" step="0.1" value="0">
+    <input type="range" dir="ltr" style="direction:ltr" id="es" min="-5" max="20" step="0.1" value="0">
     <div class="btns">
       <button class="fire" id="fireB">ירי</button>
       <button id="hatchB">פתח צריח</button>
@@ -108,7 +115,7 @@ button.lase{background:#2c3a1e;border-color:#6f9a40;color:#c8ff9a}
       <span><kbd>X</kbd> <kbd>M</kbd></span><span>תיקון שטח · בסיס/השהיה</span>
       <span>עכבר</span><span>גרירה לסיבוב מצלמה, גלגלת לזום</span>
     </div>
-    <div class="note">מודל המחשה שנבנה מתמונות פומביות. הפרופורציות משוערות.</div>
+    <div class="note">מודל הטנק: <bdi dir="ltr">"Merkava Mk4"</bdi> מאת <bdi dir="ltr">Arlassar</bdi>, ברישיון <bdi dir="ltr">CC BY 4.0</bdi>. כל הקרדיטים במסך אודות.</div>
   </div>
 </div>
 
@@ -673,7 +680,7 @@ addEventListener('blur',()=>keys.clear());
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);try{b.setPointerCapture(e.pointerId)}catch(_){}});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(k));});
-ts.addEventListener('input',()=>{if(G.travMul()>0)turretA=ts.value*D2R;else ts.value=turretA/D2R;});es.addEventListener('input',()=>{elev=es.value*D2R});
+ts.addEventListener('input',()=>{if(G.travMul()>0)turretA=-ts.value*D2R;else ts.value=-turretA/D2R;});es.addEventListener('input',()=>{elev=es.value*D2R});
 for(const s of[ts,es])s.addEventListener('change',()=>{s.blur();canvas.focus()});
 function toggleHatch(){hatchOpen=!hatchOpen;AUD.hatch();$('hatchB').classList.toggle('on',hatchOpen);$('hatchB').textContent=hatchOpen?'סגור צריח':'פתח צריח';}
 function toggleStab(){stab=!stab;$('stabB').classList.toggle('on',stab);}
@@ -861,7 +868,7 @@ const FCS=(()=>{
      `CANT   ${cant().toFixed(1)}°\n`+
      `AIR    ${W.T}°C  ${W.P} hPa\n`+
      `SUPEREL ${valid?(el/D2R*17.78).toFixed(1)+' mil':'—'}${leadOn?'  LEAD ●':''}\n`+
-     `STATUS ${valid?(ready?'<span class="ok">READY</span>':'<span class="warn">LAYING</span>'):'<span class="bad">NO RANGE</span>'}`;}
+     `STATUS ${reload>0?'<span class="warn">LOADING '+reload.toFixed(1)+'s</span>':valid?(ready?'<span class="ok">READY</span>':'<span class="warn">LAYING</span>'):'<span class="bad">NO RANGE</span>'}`;}
  const btn=(id,f)=>{const b=document.getElementById(id);if(b)b.addEventListener('click',e=>{e.preventDefault();f();canvas.focus();});};
  btn('laseB',lase);btn('laseS',lase);btn('ammoB',cycleAmmo);btn('ammoS',cycleAmmo);
  const lp=document.getElementById('laseP');if(lp)lp.addEventListener('pointerdown',e=>{e.preventDefault();lase();});
@@ -1001,15 +1008,15 @@ function loop(){
   // HUD
   hudT-=dt;if(hudT<=0){hudT=.1;
     hud.spd.textContent=Math.round(Math.abs(v)*3.6)+(v<-.1?' ◂':'');
-    document.getElementById('slp').textContent=`${(slopeP/D2R).toFixed(0)}° / ${(slopeR/D2R).toFixed(0)}°`;
-    hud.hdg.textContent=Math.round(((-heading/D2R)%360+360)%360)+'°';
-    const tdeg=Math.round(turretA/D2R);hud.trt.textContent=tdeg+'°';hud.tv.textContent=tdeg+'°';
-    const ed=(elev/D2R).toFixed(1);hud.elv.textContent=ed+'°';hud.ev.textContent=ed+'°';
-    hud.rld.textContent=reload>0?'טוען… '+reload.toFixed(1):'טעון';
+    const n0=(x,d)=>{const t=(+x).toFixed(d);return /^-0(\.0+)?$/.test(t)?t.slice(1):t;};document.getElementById('slp').textContent=`${n0(slopeP/D2R,0)}° / ${n0(slopeR/D2R,0)}°`;
+    hud.hdg.textContent=String(Math.round(((90-heading/D2R)%360+360)%360)%360).padStart(3,'0')+'°';
+    const tdeg=n0(-(((turretA/D2R+180)%360+360)%360-180),0);hud.trt.textContent=tdeg+'°';hud.tv.textContent=tdeg+'°';
+    const ed=n0(elev/D2R,1);hud.elv.textContent=ed+'°';hud.ev.textContent=ed+'°';
+    hud.rld.textContent=reload>0?'טוען… '+reload.toFixed(1)+' ש׳':'טעון';
     $('fireB').disabled=reload>0;
-    if(document.activeElement!==ts)ts.value=turretA/D2R;if(document.activeElement!==es)es.value=elev/D2R;
+    if(document.activeElement!==ts)ts.value=-(((turretA/D2R+180)%360+360)%360-180);if(document.activeElement!==es)es.value=elev/D2R;
     if(sightMode){
-      sInfo.textContent=`AZ ${(turretA/D2R).toFixed(1)}°  EL ${(elev/D2R).toFixed(1)}°  |  x${sightZoom}  |  ${reload>0?'LOADING '+reload.toFixed(1):'READY'}  |  ${hits}/${targets.length}`;
+      sInfo.textContent=`AZ ${(()=>{const t=(-(((turretA/D2R+180)%360+360)%360-180)).toFixed(1);return t==='-0.0'?'0.0':t})()}°  EL ${(elev/D2R).toFixed(1)}°  |  x${sightZoom}  |  ${reload>0?'LOADING '+reload.toFixed(1):'READY'}  |  ${hits}/${targets.length}`;
       FCS.hud();
       retEl.style.transform=`translate(-50%,-50%) scale(${(innerHeight/camera.fov/40).toFixed(3)})`;
     }}
@@ -1325,7 +1332,7 @@ function openOv(html,mode){ov.innerHTML=`<div class="gBox">${html}</div>`;ov.cla
 function closeOv(){ov.classList.remove('on');ovMode=null;if(M)M.paused=false;canvas.focus();}
 function statsHTML(){const ri=rankIdx(save.xp),next=RANKS[ri+1];
   const pct=next?Math.round(100*(save.xp-RANKS[ri][0])/(next[0]-RANKS[ri][0])):100;
-  return `<div class="gStats"><div class="gStat">דרגה: <b>${RANKS[ri][1]}</b><div class="xpBar"><i style="width:${pct}%"></i></div><span class="gSub">${save.xp} XP${next?` · ${next[0]-save.xp} עד ${next[1]}`:''}</span></div>
+  return `<div class="gStats"><div class="gStat">דרגה: <b>${RANKS[ri][1]}</b><div class="xpBar"><i style="width:${pct}%"></i></div><span class="gSub"><bdi dir="ltr">${save.xp} XP</bdi>${next?` · עוד <bdi dir="ltr">${next[0]-save.xp} XP</bdi> עד ${next[1]}`:''}</span></div>
    <div class="gStat">מטבעות: <b>${save.coins} ⛁</b></div><div class="gStat">כוכבים: <b>${Object.values(save.stars).reduce((a,b)=>a+b,0)}/${MISSIONS.length*3}</b></div></div>`;}
 function showBase(){
   const cards=MISSIONS.map((m,i)=>{const ok=unlocked(i),sN=save.stars[m.id]||0;
@@ -1458,7 +1465,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.8.1 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.8.2 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1514,6 +1521,7 @@ function subOpts(){
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
 const VERSIONS=[
+ ['0.8.2','תיקוני ריג\'קטים: כיוון הגוף בלוח המכוונים מוצג כמו במענ"ק (צפון 000°, מזרח 090°); צריח ימינה = ערך חיובי והסליידר זז לכיוון הסיבוב; בלי "‎-0°"; בכוונת התותחן STATUS LOADING בזמן טעינה; שורת ה־XP בסיכום קריאה; חלון האפשרויות כבר לא נחתך ויש פס גלילה גלוי; שורת הרמזים במסך הפתיחה קריאה; כפתורי מגע לא מוצגים במחשב עם עכבר; הערת המודל בפאנל מעודכנת; יחידת זמן לטעינה.'],
  ['0.8.1','ביצועים: במחשב נייד המשחק עובר לאיכות בינונית (בלי SSAO, שהאט את המשחק פי 5); הרזולוציה מותאמת אוטומטית לשמירה על קצב פריימים; פי 5 פחות קריאות ציור לסביבה; מונה FPS (מקש ` או באפשרויות).'],
  ['0.8','שליטה חלקה יותר: האצה, האטה והיגוי הדרגתיים, וצידוד והגבהה עם תאוצה רכה. שיפור ביצועים: הסביבה מחולקת לאזורים, ורק מה שבשדה הראייה מצויר (גם בצללים). מענ"ק: צלמית הטנק מסתובבת עם התובה, והצריח והקנה מוצגים עליה בזמן אמת.'],
  ['0.7.1','תיקון: נסגר חור בגג התובה מול הצריח, שנחשף כשהצריח מסתובב.'],
