@@ -921,7 +921,7 @@ let hudT=0;
 function loop(){
   const dt=Math.min(clock.getDelta(),.05);
   {const now=performance.now(),fd=now-DRS.last;DRS.last=now;if(fd<250&&!document.hidden){DRS.t+=fd;DRS.n++;}
-   if(DRS.t>2000){const ft=DRS.t/DRS.n,pr=renderer.getPixelRatio();DRS.t=DRS.n=0;window._fps=Math.round(1000/ft);
+   if(DRS.t>2000){const ft=DRS.t/DRS.n,pr=renderer.getPixelRatio();DRS.t=DRS.n=0;window._fps=Math.round(1000/ft);{const fb=document.getElementById('fpsB');if(fb&&fb.style.display!=='none')fb.textContent=window._fps+' FPS · '+Math.round(renderer.getPixelRatio()*100)+'% · '+G.opt('gfx');}
     if(ft>36&&pr>.7){renderer.setPixelRatio(Math.max(.7,+(pr-.15).toFixed(2)));resize();}
     else if(ft<20&&pr<PRMAX-.01){renderer.setPixelRatio(Math.min(PRMAX,+(pr+.1).toFixed(2)));resize();}}}
   const fwd=(has('KeyW')||has('ArrowUp'))-(has('KeyS')||has('ArrowDown'));
@@ -1383,17 +1383,18 @@ document.getElementById('baseB').onclick=()=>showBase();
 spawnTargets(MDATA.m1T.map(([x,z])=>({x,z})));
 
 // ================= TITLE SCREEN (מסך פתיחה) =================
-const OPT={gfx:'high',sens:1,smoke:1,shake:true,touch:'auto',vol:.8,sfxV:1,ambV:.6,mute:false};
+const OPT={fps:false,gfx:'high',sens:1,smoke:1,shake:true,touch:'auto',vol:.8,sfxV:1,ambV:.6,mute:false};
 try{Object.assign(OPT,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'));}catch(_){}
-try{if(!localStorage.getItem(OPT_KEY)){const gl2=renderer.getContext(),ex=gl2.getExtension('WEBGL_debug_renderer_info'),gp=ex?String(gl2.getParameter(ex.UNMASKED_RENDERER_WEBGL)):'';
+try{if(!OPT.gv){OPT.gv=2;const gl2=renderer.getContext(),ex=gl2.getExtension('WEBGL_debug_renderer_info'),gp=ex?String(gl2.getParameter(ex.UNMASKED_RENDERER_WEBGL)):'';
   if(/Intel|UHD|Iris|HD Graphics|Mali|Adreno|PowerVR|Apple GPU|SwiftShader|llvmpipe|Radeon\(TM\) Graphics|Vega \d+ Graphics/i.test(gp))OPT.gfx='med';}}catch(_){}
+const FPSB=document.createElement('div');FPSB.id='fpsB';FPSB.style.cssText='position:fixed;left:8px;bottom:6px;z-index:60;font:12px monospace;color:#cfe8a0;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:5px;pointer-events:none;direction:ltr;display:none';document.body.appendChild(FPSB);addEventListener('keydown',e=>{if(e.code==='Backquote'&&!e.repeat){OPT.fps=!OPT.fps;applyOpts();}});
 function applyOpts(){
   const g=OPT.gfx,pr=g==='high'?Math.min(devicePixelRatio,2):g==='med'?Math.min(devicePixelRatio,1.25):1,sm=g==='high'?4096:g==='med'?2048:1024;
   setFX(g!=='low');ssaoPass.enabled=g==='high';PRMAX=pr;
   if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
   if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);resize();}
   document.body.classList.toggle('touchOn',OPT.touch==='on');document.body.classList.toggle('touchOff',OPT.touch==='off');
-  AUD.applyVol();try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT))}catch(_){}}
+  AUD.applyVol();FPSB.style.display=OPT.fps?'block':'none';try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT))}catch(_){}}
 applyOpts();
 const tcss=document.createElement('style');tcss.textContent=`
 #title{position:absolute;inset:0;z-index:50;display:none;color:#ece9dc;overflow:hidden;font-family:Heebo,system-ui,sans-serif}
@@ -1496,6 +1497,7 @@ function subOpts(){
    <div class="opt"><div>איכות גרפיקה<small>גבוהה: הצללה סביבתית (SSAO) וצללים 4K, לכרטיס מסך חזק. בינונית: מומלץ למחשב נייד. נמוכה: למחשבים חלשים. הרזולוציה מותאמת אוטומטית כדי לשמור על משחק חלק.</small></div>${seg('gfx',[['high','גבוהה'],['med','בינונית'],['low','נמוכה']])}</div>
    <div class="opt"><div>רגישות כינון בעכבר<small>בעמדת התותחן · <span id="sensV">${OPT.sens.toFixed(1)}</span>×</small></div><input type="range" id="sensR" min="0.4" max="2.2" step="0.1" value="${OPT.sens}"></div>
    <div class="opt"><div>עשן ירי<small>עשן מלא מסתיר את הכוונת כמה שניות אחרי ירי, כמו במציאות</small></div>${seg('smoke',[[1,'מלא'],[0.5,'מופחת'],[0.15,'מינימלי']])}</div>
+   <div class="opt"><div>מונה פריימים (FPS)<small>מציג בפינה את קצב הפריימים ואת רזולוציית הרינדור</small></div>${seg('fps',[[true,'מוצג'],[false,'מוסתר']])}</div>
    <div class="opt"><div>רעד מצלמה<small>בירי, בפיצוצים ובפגיעה בסלעים</small></div>${seg('shake',[[true,'פעיל'],[false,'כבוי']])}</div>
    <div class="opt"><div>כפתורי מגע<small>הכפתורים בפינות המסך</small></div>${seg('touch',[['auto','אוטומטי'],['on','תמיד'],['off','מוסתרים']])}</div>
    <div class="opt"><div>עוצמה כללית<small><span id="vV">${Math.round(OPT.vol*100)}</span>%</small></div><input type="range" data-vol="vol" min="0" max="1" step="0.05" value="${OPT.vol}"></div>
@@ -1512,7 +1514,7 @@ function subOpts(){
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
 const VERSIONS=[
- ['0.8.1','ביצועים: במחשב נייד המשחק נפתח באיכות בינונית (בלי SSAO, שהאט פי 5), הרזולוציה יורדת ועולה אוטומטית כדי לשמור על קצב פריימים, ופי 3 פחות קריאות ציור לסביבה.'],
+ ['0.8.1','ביצועים: במחשב נייד המשחק עובר לאיכות בינונית (בלי SSAO, שהאט את המשחק פי 5); הרזולוציה מותאמת אוטומטית לשמירה על קצב פריימים; פי 5 פחות קריאות ציור לסביבה; מונה FPS (מקש ` או באפשרויות).'],
  ['0.8','שליטה חלקה יותר: האצה, האטה והיגוי הדרגתיים, וצידוד והגבהה עם תאוצה רכה. שיפור ביצועים: הסביבה מחולקת לאזורים, ורק מה שבשדה הראייה מצויר (גם בצללים). מענ"ק: צלמית הטנק מסתובבת עם התובה, והצריח והקנה מוצגים עליה בזמן אמת.'],
  ['0.7.1','תיקון: נסגר חור בגג התובה מול הצריח, שנחשף כשהצריח מסתובב.'],
  ['0.7','סביבה חדשה: קרקע מטקסטורות סרוקות של חול וחצץ עם מעברים טבעיים בין סוגי קרקע ובשיפועים; סלעים, אבנים ושיחים יבשים סרוקים מהמציאות; תאורת שמיים אמיתית (HDRI). הנכסים מ־Poly Haven.'],
