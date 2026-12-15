@@ -893,7 +893,7 @@ let fxOn=!matchMedia('(max-width:700px)').matches;
 const composer=new THREE.EffectComposer(renderer);
 const ssaoPass=new THREE.SSAOPass(scene,camera,8,8);
 ssaoPass.kernelRadius=0.7;ssaoPass.minDistance=0.00006;ssaoPass.maxDistance=0.0025;
-composer.addPass(ssaoPass);
+const basePass=new THREE.RenderPass(scene,camera);basePass.enabled=false;composer.addPass(basePass);composer.addPass(ssaoPass);
 const bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(8,8),0.18,0.4,0.9);
 composer.addPass(bloomPass);
 composer.addPass(new THREE.ShaderPass(THREE.GammaCorrectionShader));
@@ -1397,7 +1397,7 @@ try{if(!OPT.gv){OPT.gv=2;const gl2=renderer.getContext(),ex=gl2.getExtension('WE
 const FPSB=document.createElement('div');FPSB.id='fpsB';FPSB.style.cssText='position:fixed;left:8px;bottom:6px;z-index:60;font:12px monospace;color:#cfe8a0;background:rgba(0,0,0,.55);padding:3px 7px;border-radius:5px;pointer-events:none;direction:ltr;display:none';document.body.appendChild(FPSB);addEventListener('keydown',e=>{if(e.code==='Backquote'&&!e.repeat){OPT.fps=!OPT.fps;applyOpts();}});
 function applyOpts(){
   const g=OPT.gfx,pr=g==='high'?Math.min(devicePixelRatio,2):g==='med'?Math.min(devicePixelRatio,1.25):1,sm=g==='high'?4096:g==='med'?2048:1024;
-  setFX(g!=='low');ssaoPass.enabled=g==='high';PRMAX=pr;
+  setFX(g!=='low');ssaoPass.enabled=g==='high';basePass.enabled=!ssaoPass.enabled;PRMAX=pr;
   if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
   if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);resize();}
   document.body.classList.toggle('touchOn',OPT.touch==='on');document.body.classList.toggle('touchOff',OPT.touch==='off');
@@ -1465,7 +1465,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.8.2 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.8.3 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1521,6 +1521,7 @@ function subOpts(){
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
 const VERSIONS=[
+ ['0.8.3','תיקון דחוף: באיכות בינונית המסך היה שחור (בלי SSAO אף שלב לא צייר את הסצנה). נוסף שלב ציור רגיל כשה־SSAO כבוי.'],
  ['0.8.2','תיקוני ריג\'קטים: כיוון הגוף בלוח המכוונים מוצג כמו במענ"ק (צפון 000°, מזרח 090°); צריח ימינה = ערך חיובי והסליידר זז לכיוון הסיבוב; בלי "‎-0°"; בכוונת התותחן STATUS LOADING בזמן טעינה; שורת ה־XP בסיכום קריאה; חלון האפשרויות כבר לא נחתך ויש פס גלילה גלוי; שורת הרמזים במסך הפתיחה קריאה; כפתורי מגע לא מוצגים במחשב עם עכבר; הערת המודל בפאנל מעודכנת; יחידת זמן לטעינה.'],
  ['0.8.1','ביצועים: במחשב נייד המשחק עובר לאיכות בינונית (בלי SSAO, שהאט את המשחק פי 5); הרזולוציה מותאמת אוטומטית לשמירה על קצב פריימים; פי 5 פחות קריאות ציור לסביבה; מונה FPS (מקש ` או באפשרויות).'],
  ['0.8','שליטה חלקה יותר: האצה, האטה והיגוי הדרגתיים, וצידוד והגבהה עם תאוצה רכה. שיפור ביצועים: הסביבה מחולקת לאזורים, ורק מה שבשדה הראייה מצויר (גם בצללים). מענ"ק: צלמית הטנק מסתובבת עם התובה, והצריח והקנה מוצגים עליה בזמן אמת.'],
