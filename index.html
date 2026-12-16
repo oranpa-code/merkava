@@ -1467,7 +1467,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.8.4 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.8.5 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1523,6 +1523,7 @@ function subOpts(){
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
 const VERSIONS=[
+ ['0.8.5','כפתור מדף המפקד (H) עובד שוב: מכסה הכיפה של המפקד במודל סימן 4 הופרד לחלק נע ונפתח על הציר שלו.'],
  ['0.8.4','ייצוב מלא: התותח שומר על כיוון ועל זווית הגבהה בעולם גם כשהטנק עולה, יורד או נוטה הצידה, ולא רק בצידוד. נסגר החלל מתחת לצריח (פתח הטבעת בגג התובה וסל הצריח), שנראה כחור כשהצריח מסובב לצד.'],
  ['0.8.3','תיקון דחוף: באיכות בינונית המסך היה שחור (בלי SSAO אף שלב לא צייר את הסצנה). נוסף שלב ציור רגיל כשה־SSAO כבוי.'],
  ['0.8.2','תיקוני ריג\'קטים: כיוון הגוף בלוח המכוונים מוצג כמו במענ"ק (צפון 000°, מזרח 090°); צריח ימינה = ערך חיובי והסליידר זז לכיוון הסיבוב; בלי "‎-0°"; בכוונת התותחן STATUS LOADING בזמן טעינה; שורת ה־XP בסיכום קריאה; חלון האפשרויות כבר לא נחתך ויש פס גלילה גלוי; שורת הרמזים במסך הפתיחה קריאה; כפתורי מגע לא מוצגים במחשב עם עכבר; הערת המודל בפאנל מעודכנת; יחידת זמן לטעינה.'],
@@ -1622,6 +1623,7 @@ const OBJ={ready:false,wheels:[],trackTex:[],trackMesh:[],hatch:null,TV:0,links:
    const bk=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,.72,48,1,true),bm);bk.position.set(0,1.69+.36,0);bk.castShadow=bk.receiveShadow=true;turret.add(bk);
    const rr=new THREE.Mesh(new THREE.TorusGeometry(1.31,.035,8,48),bm);rr.rotation.x=Math.PI/2;rr.position.set(0,1.72,0);turret.add(rr);}
   const gm=take('gun');if(gm)gunPivot.add(gm);recoil.add(take('barrel'));
+  {const hm=take('hatch');if(hm&&M.hinge){const hp=new THREE.Group();hp.position.set(M.hinge[0]-M.ring[0],M.hinge[1],M.hinge[2]);hp.add(hm);turret.add(hp);OBJ.hatch=hp;}}
   // wheels
   const road={'-1':[],'1':[]};
   for(const w of M.wheels){const m=take(w.name);if(!m)continue;const piv=new THREE.Group();piv.position.set(w.c[0],w.c[1],w.c[2]);piv.add(m);gear.add(piv);
