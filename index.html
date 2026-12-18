@@ -711,6 +711,13 @@ body.mob:not(.titleOn) #mAct{display:block}
 #mAct .a4{right:150px;bottom:120px;width:48px;height:48px;font-size:11px}#mAct .a5{right:100px;bottom:150px;width:48px;height:48px;font-size:11px}
 body.mob .pad{display:none!important}
 body.mob .hud{transform:scale(.8);transform-origin:top left}
+body.mob .panel{display:none!important}
+body.mob .sBtns{bottom:auto;top:72px}body.mob.inSight #dmgP{display:none}
+body.mob #bms{transform:scale(.55);transform-origin:top left;top:96px;left:8px;pointer-events:none}
+body.jused .jz .hint,body.inSight .jz .hint{display:none}
+body.mob{overscroll-behavior:none;-webkit-touch-callout:none}
+#mMenu{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:10px;z-index:9;display:none;width:46px;height:46px;border-radius:50%;padding:0;font:700 20px/1 Heebo,system-ui,sans-serif;background:rgba(36,36,29,.8);border:1.5px solid rgba(201,183,122,.6);color:#ece9dc;touch-action:none}
+body.mob:not(.titleOn) #mMenu{display:block}
 body.mob #sFcs{right:auto;left:2%;top:84px;transform:scale(.82);transform-origin:top left}
 body.mob #dmgP{transform:translateX(-50%) scale(.78);transform-origin:bottom center}
 @media (max-height:520px){#title .wrap{transform:translateY(-50%) scale(.74);transform-origin:right center}}
@@ -725,6 +732,8 @@ body.mob #dmgP{transform:translateX(-50%) scale(.78);transform-origin:bottom cen
  const ma=document.createElement('div');ma.id='mAct';
  ma.innerHTML='<button class="fire" data-m="fire">אש</button><button class="a0" data-m="lase">◎<br>לזירה</button><button class="a1" data-m="stab">ייצוב</button><button class="a2" data-m="sight">כוונת</button><button class="a3" data-m="bms">מענ"ק</button><button class="a4" data-m="ammo">חץ</button><button class="a5" data-m="hatch">מדף</button>';
  document.body.appendChild(ma);
+ const mm=document.createElement('button');mm.id='mMenu';mm.textContent='☰';mm.title='בסיס ותפריט';document.body.appendChild(mm);
+ mm.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(sightMode)toggleSight(false);G.esc();});
  const rm=document.createElement('div');rm.id='rotMsg';rm.innerHTML='<div class="ph"></div><div>סובב את הטלפון לרוחב כדי לשחק</div>';document.body.appendChild(rm);
  let fsTried=false;const goFS=()=>{if(fsTried)return;fsTried=true;try{const d=document.documentElement,r=d.requestFullscreen||d.webkitRequestFullscreen;if(r&&!document.fullscreenElement){const p=r.call(d,{navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{});}}catch(_){}};
  function stick(zone,label,set){const base=document.createElement('div');base.className='jb';base.innerHTML='<b>'+label+'</b><i></i>';zone.appendChild(base);
@@ -735,7 +744,7 @@ body.mob #dmgP{transform:translateX(-50%) scale(.78);transform-origin:bottom cen
    if(d>R*1.35){ox=e.clientX-dx/d*R*1.35;oy=e.clientY-dy/d*R*1.35;place();dx=e.clientX-ox;dy=e.clientY-oy;} // the base follows the thumb (floating stick)
    const dd=Math.hypot(dx,dy),k=dd>R?R/dd:1;knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;set(f(dx*k),f(dy*k));}
   zone.addEventListener('pointerdown',e=>{if(id!==null)return;e.preventDefault();id=e.pointerId;try{zone.setPointerCapture(id)}catch(_){}
-   ox=e.clientX;oy=e.clientY;place();knob.style.transform='';zone.classList.add('act');set(0,0);goFS();try{AUD.unlock&&AUD.unlock()}catch(_){}});
+   ox=e.clientX;oy=e.clientY;place();knob.style.transform='';zone.classList.add('act');document.body.classList.add('jused');set(0,0);goFS();try{AUD.unlock&&AUD.unlock()}catch(_){}});
   zone.addEventListener('pointermove',move);
   const end=e=>{if(e.pointerId!==id)return;id=null;zone.classList.remove('act');knob.style.transform='';set(0,0);};
   for(const ev of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(ev,end);}
@@ -1107,9 +1116,9 @@ function loop(){
 const G=(()=>{
 // ---------- styles & DOM ----------
 const css=document.createElement('style');css.textContent=`
-.gOv{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(14,15,11,.78);backdrop-filter:blur(3px);overflow:auto;padding:16px;box-sizing:border-box}
+.gOv{position:absolute;inset:0;z-index:40;display:none;align-items:flex-start;justify-content:center;background:rgba(14,15,11,.78);backdrop-filter:blur(3px);overflow:auto;padding:16px;box-sizing:border-box}
 .gOv.on{display:flex}
-.gBox{background:linear-gradient(180deg,#2c2c23,#1d1e18);border:1px solid #5d5a44;border-radius:14px;color:#ece9dc;max-width:760px;width:100%;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.gBox{margin:auto;background:linear-gradient(180deg,#2c2c23,#1d1e18);border:1px solid #5d5a44;border-radius:14px;color:#ece9dc;max-width:760px;width:100%;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .gBox h2{margin:0 0 2px;font-size:24px;font-weight:800;color:#f1e3a6}
 .gBox h3{margin:16px 0 8px;font-size:15px;color:#d8c582;font-weight:800}
 .gSub{color:#b9b49a;font-size:13px}
@@ -1532,7 +1541,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.10 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.10.1 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1589,6 +1598,7 @@ function subOpts(){
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
 const VERSIONS=[
+ ['0.10.1','בקרת איכות לטלפון: כפתורי הכוונת (זום, יציאה) עברו לראש המסך כי לוח הנזק הסתיר אותם; כפתור ☰ לבסיס ולתפריט; הלוח הצדדי מוסתר בטלפון; המענ"ק קטן ולא חוסם את הג\'ויסטיק; תפריט הבסיס ושאר החלונות נגללים כראוי כשהם גבוהים מהמסך; רמזי הג\'ויסטיק נעלמים אחרי שימוש ראשון; מסך הפתיחה מציג את הדגם שנבחר.'],
  ['0.10','משחק בטלפון: ג\'ויסטיק צף בצד שמאל לנסיעה, ג\'ויסטיק צף בצד ימין לצידוד ולהגבהה (עדין יותר בתוך הכוונת), וטבעת פקודות ליד כפתור האש: לזירה, ייצוב, כוונת, מענ"ק, סוג תחמושת ומדף. בטלפון הלוח הצדדי מקופל והמשחק עובר למסך מלא ולרוחב.'],
  ['0.9','בחירת דגם טנק באפשרויות: מרכבה 4 או מרכבה 3 בז (בפיתוח). צריח מרכבה 3 בז עם מיגון דור ד׳ ממודל מאפס לפי שרטוט ותמונות – סבב 2, צורה כללית בלבד.'],
  ['0.8.5','כפתור מדף המפקד (H) עובד שוב: מכסה הכיפה של המפקד במודל סימן 4 הופרד לחלק נע ונפתח על הציר שלו.'],
@@ -1683,7 +1693,7 @@ const OBJ={ready:false,wheels:[],trackTex:[],trackMesh:[],hatch:null,TV:0,links:
   body.add(take('hull'));turret.add(take('turret'));
   {const s4=take('shell4'),s3=take('shell3');if(s4)turret.add(s4);
    if(s3){turret.add(s3);s3.material.envMapIntensity=.75;weather(s3.material,.6,1);}
-   window.setTankModel=k=>{const m3=k==='mk3'&&!!s3;if(s4)s4.visible=!m3;if(s3)s3.visible=m3;const h=document.querySelector('.panel .head h1');if(h)h.textContent=m3?'מרכבה 3 בז':'מרכבה סימן 4';};
+   window.setTankModel=k=>{const m3=k==='mk3'&&!!s3;if(s4)s4.visible=!m3;if(s3)s3.visible=m3;const h=document.querySelector('.panel .head h1');if(h)h.textContent=m3?'מרכבה 3 בז':'מרכבה סימן 4';const kk=document.querySelector('#title .kick');if(kk)kk.textContent=(m3?'מרכבה 3 בז':'מרכבה סימן 4')+' · מערכת ירי ממוחשבת';};
    window.setTankModel(window._tankModel||'mk4');}
   // the source model leaves the hull roof open in front of the turret ring (it was hidden by the turret's original pose): close it
   {const pg=new THREE.BufferGeometry(),X0=1.09,X1=2.08,Z0=-1.44,Z1=1.08,yA=(x,z)=>1.7475-.02136*x+.0049*z-.012;
