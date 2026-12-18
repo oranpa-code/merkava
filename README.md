@@ -16,6 +16,8 @@
 
 מודל הטנק מבוסס על "[Merkava Mk4](https://sketchfab.com/3d-models/merkava-mk4-5720c5369ea24c71af475aff769ffa8b)" מאת [Arlassar](https://sketchfab.com/arlassar), ברישיון [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). המודל חולק לחלקים נעים (צריח, תותח, גלגלים וחוליות זחל), הוקטן ונדחס לשימוש במשחק.
 
+צריח מרכבה 3 בז (דור ד׳) הוא מודל מקורי שנבנה ב־Blender על ידי Claude באמצעות פרנפס; בדגם זה התובה, הזחלים ופרטי הגג עדיין מבוססים על המודל של Arlassar, עם שינויים.
+
 טקסטורות הקרקע, הסלעים, השיחים ותאורת השמיים (בתיקייה `env/`) מ־[Poly Haven](https://polyhaven.com), ברישיון CC0.
 
 פיתוח המשחק: Claude (Anthropic), באמצעות פרנפס.

@@ -1392,7 +1392,7 @@ document.getElementById('baseB').onclick=()=>showBase();
 spawnTargets(MDATA.m1T.map(([x,z])=>({x,z})));
 
 // ================= TITLE SCREEN (מסך פתיחה) =================
-const OPT={fps:false,gfx:'high',sens:1,smoke:1,shake:true,touch:'auto',vol:.8,sfxV:1,ambV:.6,mute:false};
+const OPT={tank:'mk4',fps:false,gfx:'high',sens:1,smoke:1,shake:true,touch:'auto',vol:.8,sfxV:1,ambV:.6,mute:false};
 try{Object.assign(OPT,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'));}catch(_){}
 try{if(!OPT.gv){OPT.gv=2;const gl2=renderer.getContext(),ex=gl2.getExtension('WEBGL_debug_renderer_info'),gp=ex?String(gl2.getParameter(ex.UNMASKED_RENDERER_WEBGL)):'';
   if(/Intel|UHD|Iris|HD Graphics|Mali|Adreno|PowerVR|Apple GPU|SwiftShader|llvmpipe|Radeon\(TM\) Graphics|Vega \d+ Graphics/i.test(gp))OPT.gfx='med';}}catch(_){}
@@ -1403,7 +1403,7 @@ function applyOpts(){
   if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
   if(renderer.getPixelRatio()!==pr){renderer.setPixelRatio(pr);resize();}
   document.body.classList.toggle('touchOn',OPT.touch==='on');document.body.classList.toggle('touchOff',OPT.touch==='off');
-  AUD.applyVol();FPSB.style.display=OPT.fps?'block':'none';try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT))}catch(_){}}
+  window._tankModel=OPT.tank;if(window.setTankModel)window.setTankModel(OPT.tank);AUD.applyVol();FPSB.style.display=OPT.fps?'block':'none';try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT))}catch(_){}}
 applyOpts();
 const tcss=document.createElement('style');tcss.textContent=`
 #title{position:absolute;inset:0;z-index:50;display:none;color:#ece9dc;overflow:hidden;font-family:Heebo,system-ui,sans-serif}
@@ -1467,7 +1467,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.8.5 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.9 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1503,6 +1503,7 @@ function subLoad(){
 function seg(key,opts){return `<div class="seg" data-o="${key}">${opts.map(([v,l])=>`<button data-v="${v}" class="${String(OPT[key])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;}
 function subOpts(){
   openSub('opts',`<h2>אפשרויות</h2>
+   <div class="opt"><div>דגם טנק<small>מרכבה 4: הדגם המלא. מרכבה 3 בז: צריח עם מיגון דור ד׳ שאנחנו ממדלים בעצמנו – עדיין בפיתוח, בלי פרטים וטקסטורה.</small></div>${seg('tank',[['mk4','מרכבה 4'],['mk3','מרכבה 3 בז (בפיתוח)']])}</div>
    <div class="opt"><div>איכות גרפיקה<small>גבוהה: הצללה סביבתית (SSAO) וצללים 4K, לכרטיס מסך חזק. בינונית: מומלץ למחשב נייד. נמוכה: למחשבים חלשים. הרזולוציה מותאמת אוטומטית כדי לשמור על משחק חלק.</small></div>${seg('gfx',[['high','גבוהה'],['med','בינונית'],['low','נמוכה']])}</div>
    <div class="opt"><div>רגישות כינון בעכבר<small>בעמדת התותחן · <span id="sensV">${OPT.sens.toFixed(1)}</span>×</small></div><input type="range" id="sensR" min="0.4" max="2.2" step="0.1" value="${OPT.sens}"></div>
    <div class="opt"><div>עשן ירי<small>עשן מלא מסתיר את הכוונת כמה שניות אחרי ירי, כמו במציאות</small></div>${seg('smoke',[[1,'מלא'],[0.5,'מופחת'],[0.15,'מינימלי']])}</div>
@@ -1523,6 +1524,7 @@ function subOpts(){
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
 const VERSIONS=[
+ ['0.9','בחירת דגם טנק באפשרויות: מרכבה 4 או מרכבה 3 בז (בפיתוח). צריח מרכבה 3 בז עם מיגון דור ד׳ ממודל מאפס לפי שרטוט ותמונות – סבב 2, צורה כללית בלבד.'],
  ['0.8.5','כפתור מדף המפקד (H) עובד שוב: מכסה הכיפה של המפקד במודל סימן 4 הופרד לחלק נע ונפתח על הציר שלו.'],
  ['0.8.4','ייצוב מלא: התותח שומר על כיוון ועל זווית הגבהה בעולם גם כשהטנק עולה, יורד או נוטה הצידה, ולא רק בצידוד. נסגר החלל מתחת לצריח (פתח הטבעת בגג התובה וסל הצריח), שנראה כחור כשהצריח מסובב לצד.'],
  ['0.8.3','תיקון דחוף: באיכות בינונית המסך היה שחור (בלי SSAO אף שלב לא צייר את הסצנה). נוסף שלב ציור רגיל כשה־SSAO כבוי.'],
@@ -1549,6 +1551,7 @@ function subAbout(){
    <h3>קרדיטים</h3>
    <p class="credit"><b>פיתוח המשחק:</b> <bdi dir="ltr">Claude (Anthropic)</bdi>, באמצעות פרנפס.</p>
    <p class="credit"><b>מודל הטנק:</b> <a href="https://sketchfab.com/3d-models/merkava-mk4-5720c5369ea24c71af475aff769ffa8b" target="_blank" rel="noopener"><bdi>"Merkava Mk4"</bdi></a> מאת <a href="https://sketchfab.com/arlassar" target="_blank" rel="noopener"><bdi>Arlassar</bdi></a> (Sketchfab), ברישיון <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"><bdi>CC BY 4.0</bdi></a>. המודל חולק לחלקים נעים, הוקטן ונדחס לשימוש במשחק.</p>
+   <p class="credit"><b>צריח מרכבה 3 בז (דור ד׳):</b> מודל מקורי שנבנה ב־Blender על ידי Claude באמצעות פרנפס. בדגם זה התובה, הזחלים ופרטי הגג עדיין מבוססים על המודל של Arlassar, עם שינויים.</p>
    <p class="credit"><b>סביבה:</b> טקסטורות קרקע, סלעים, שיחים ושמיים מ־<a href="https://polyhaven.com" target="_blank" rel="noopener"><bdi>Poly Haven</bdi></a> (רישיון <bdi>CC0</bdi>).</p>
    <p class="credit"><b>מנוע:</b> <bdi dir="ltr">Three.js + WebGL</bdi>.</p>
    <h3>גרסה ${VER} · יומן עדכונים</h3>
@@ -1612,6 +1615,10 @@ const OBJ={ready:false,wheels:[],trackTex:[],trackMesh:[],hatch:null,TV:0,links:
   recoil.position.set(0,0,0);
   muzzle.position.set(M.muzzle[0]-M.trun[0]+.05,M.muzzle[1]-M.trun[1],0);
   body.add(take('hull'));turret.add(take('turret'));
+  {const s4=take('shell4'),s3=take('shell3');if(s4)turret.add(s4);
+   if(s3){turret.add(s3);s3.material.envMapIntensity=.75;weather(s3.material,.6,1);}
+   window.setTankModel=k=>{const m3=k==='mk3'&&!!s3;if(s4)s4.visible=!m3;if(s3)s3.visible=m3;const h=document.querySelector('.panel .head h1');if(h)h.textContent=m3?'מרכבה 3 בז':'מרכבה סימן 4';};
+   window.setTankModel(window._tankModel||'mk4');}
   // the source model leaves the hull roof open in front of the turret ring (it was hidden by the turret's original pose): close it
   {const pg=new THREE.BufferGeometry(),X0=1.09,X1=2.08,Z0=-1.44,Z1=1.08,yA=(x,z)=>1.7475-.02136*x+.0049*z-.012;
    pg.setAttribute('position',new THREE.Float32BufferAttribute([X0,yA(X0,Z0),Z0, X1,yA(X1,Z0),Z0, X1,yA(X1,Z1),Z1, X0,yA(X0,Z1),Z1],3));
