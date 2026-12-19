@@ -689,6 +689,9 @@ $('fireP').addEventListener('pointerdown',e=>{e.preventDefault();fire()});
 try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'})));}catch(_){}
 // ---------- mobile: twin floating joysticks + command ring ----------
 const JOY={mx:0,my:0,ax:0,ay:0},clampJ=x=>Math.max(-1,Math.min(1,x));
+window.MOBK=t=>{if(!document.body.classList.contains('mob'))return t;return String(t)
+  .replace(/לחץ X לתיקון שטח/g,'הקש על "תיקון" למטה לתיקון שטח').replace(/צריך לתקן \(X\)/g,'צריך לתקן (כפתור "תיקון" למטה)')
+  .replace(/\s*\((?:[A-Z]|Space|Esc|רווח)\)/g,'');};
 window._JOY=JOY;
 (()=>{const css=document.createElement('style');css.textContent=`
 .jz{position:absolute;bottom:0;height:64%;z-index:7;display:none;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -698,7 +701,7 @@ body.mob:not(.titleOn) .jz{display:block}
 .jz.act .jb{display:block}
 .jb i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4ead0,#b9a66a);box-shadow:0 2px 10px rgba(0,0,0,.55)}
 .jb b{position:absolute;top:-24px;left:-20px;right:-20px;text-align:center;font:600 12px Heebo,system-ui,sans-serif;color:#e6d9a2;text-shadow:0 1px 3px #000}
-.jz .hint{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);width:92px;height:92px;margin-left:-46px;left:50%;transform:none;border-radius:50%;border:2px dashed rgba(230,217,162,.28);display:flex;align-items:center;justify-content:center;text-align:center;font:600 11px/1.3 Heebo,system-ui,sans-serif;color:rgba(236,233,220,.6);pointer-events:none}
+.jz .hint{position:absolute;bottom:16%;left:50%;width:104px;height:104px;margin-left:-52px;transform:none;border-radius:50%;border:2px dashed rgba(240,226,168,.75);background:rgba(12,13,10,.55);box-shadow:0 2px 10px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;text-align:center;font:700 13px/1.3 Heebo,system-ui,sans-serif;color:#f4ecd2;text-shadow:0 1px 2px #000;pointer-events:none}
 .jz.r .hint{left:38%}
 .jz.act .hint{display:none}
 #mAct{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:12px;z-index:9;display:none;width:190px;height:190px;pointer-events:none}
@@ -711,10 +714,16 @@ body.mob:not(.titleOn) #mAct{display:block}
 #mAct .a0{right:113px;bottom:13px}#mAct .a1{right:100px;bottom:63px}#mAct .a2{right:63px;bottom:100px}#mAct .a3{right:13px;bottom:113px}
 #mAct .a4{right:150px;bottom:120px;width:48px;height:48px;font-size:11px}#mAct .a5{right:100px;bottom:150px;width:48px;height:48px;font-size:11px}
 body.mob .pad{display:none!important}
+body.mob #tHint{display:none}
+body.mob #repB{white-space:nowrap}
+#retR,#retF{direction:ltr;unicode-bidi:bidi-override}
 body.mob .hud{transform:scale(.8);transform-origin:top left}
 body.mob .panel{display:none!important}
-body.mob .sBtns{bottom:auto;top:72px}body.mob.inSight #dmgP{display:none}
-body.mob #bms{transform:scale(.55);transform-origin:top left;top:96px;left:8px;pointer-events:none}
+body.mob .sBtns{display:none!important}body.mob.inSight #dmgP{display:none}
+body.mob #bms{transform:none;left:auto;right:max(8px,env(safe-area-inset-right));top:8px;bottom:auto;width:clamp(150px,calc(100vh - 222px),300px);padding:5px 6px 6px}
+body.mob #bms .keys,body.mob #bms .st,body.mob #bms .hd span{display:none!important}
+body.mob #bms .hd::after{content:'הקש למפה: זום';font-size:10px;color:#bdb89c}
+body.inSight #bms{display:none!important}
 body.jused .jz .hint,body.inSight .jz .hint{display:none}
 body.mob{overscroll-behavior:none;-webkit-touch-callout:none}
 #mMenu{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:10px;z-index:9;display:none;width:46px;height:46px;border-radius:50%;padding:0;font:700 20px/1 Heebo,system-ui,sans-serif;background:rgba(36,36,29,.8);border:1.5px solid rgba(201,183,122,.6);color:#ece9dc;touch-action:none}
@@ -751,12 +760,16 @@ body.mob #dmgP{transform:translateX(-50%) scale(.78);transform-origin:bottom cen
   for(const ev of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(ev,end);}
  stick(zl,'נסיעה',(x,y)=>{JOY.mx=x;JOY.my=y;});
  stick(zr,'צריח · תותח',(x,y)=>{JOY.ax=x;JOY.ay=y;});
- const act={fire:()=>fire(),lase:()=>FCS.lase(),stab:()=>toggleStab(),sight:()=>toggleSight(),bms:()=>BMS.toggle(),ammo:()=>FCS.cycleAmmo(),hatch:()=>toggleHatch()};
+ const act={fire:()=>fire(),lase:()=>FCS.lase(),stab:()=>toggleStab(),sight:()=>toggleSight(),bms:()=>{if(sightMode){$('zoomB').click();return;}BMS.toggle();},ammo:()=>FCS.cycleAmmo(),hatch:()=>toggleHatch()};
  ma.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();goFS();try{act[b.dataset.m]()}catch(err){console.warn(err)}sync();}));
  function sync(){const q=m=>ma.querySelector(`[data-m=${m}]`);q('stab').classList.toggle('on',stab);q('sight').classList.toggle('on',sightMode);
-  const bb=document.getElementById('bmsB');q('bms').classList.toggle('on',!!(bb&&bb.classList.contains('on')));q('hatch').classList.toggle('on',hatchOpen);
+  const bb=document.getElementById('bmsB'),qb=q('bms');if(sightMode){qb.innerHTML='זום<br>'+$('zoomB').textContent;qb.classList.remove('on');}else{if(!/מענ/.test(qb.textContent))qb.textContent='מענ"ק';qb.classList.toggle('on',!!(bb&&bb.classList.contains('on')));}
+  const rb=document.getElementById('repB');if(rb&&rb.firstChild&&/\(X\)/.test(rb.firstChild.nodeValue||''))rb.firstChild.nodeValue='🔧 תיקון · ';q('hatch').classList.toggle('on',hatchOpen);
   const am=document.getElementById('ammoS');if(am)q('ammo').textContent=am.textContent.replace(/\s*\(V\)/,'');q('fire').classList.toggle('rl',reload>0);}
  setInterval(()=>{if(document.body.classList.contains('mob'))sync();},200);
+ document.addEventListener('pointerdown',e=>{const sc=e.target.closest&&e.target.closest('#bms .scr');if(!sc||!document.body.classList.contains('mob'))return;
+  const kb=[...document.querySelectorAll('#bms .keys button')],zi=kb.find(b=>/קרוב/.test(b.textContent)),zo=kb.find(b=>/רחוק/.test(b.textContent));
+  const z=window._bmsZ===undefined?1:window._bmsZ,n=(z+1)%3;if(n>z)zo&&zo.click();else{zi&&zi.click();zi&&zi.click();}window._bmsZ=n;},true);
  // first run on a phone: make room for the game (side panel folded, battle-management display closed)
  setTimeout(()=>{if(!matchMedia('(pointer:coarse)').matches)return;const p=$('panel');if(p&&!p.classList.contains('collapsed')){p.classList.add('collapsed');$('col').textContent='+';}try{BMS.toggle(false)}catch(_){}},0);
 })();
@@ -938,7 +951,7 @@ const FCS=(()=>{
    const age=valid&&lasT>20?' <span class="warn">(ישן)</span>':'';
    document.getElementById('sFcs').innerHTML=
      `AMMO   ${a.code} (${a.n})\n`+
-     `RANGE  ${valid?Math.round(R)+' m'+age:'<span class="warn">--- לזירה (L)</span>'}\n`+
+     `RANGE  ${valid?Math.round(R)+' m'+age:'<span class="warn">--- לזירה'+(document.body.classList.contains('mob')?'':' (L)')+'</span>'}\n`+
      `X-WIND ${Math.abs(cw).toFixed(1)} m/s ${cw>0?'→':'←'}\n`+
      `CANT   ${cant().toFixed(1)}°\n`+
      `AIR    ${W.T}°C  ${W.P} hPa\n`+
@@ -1202,7 +1215,7 @@ const SHOP=[
 // ---------- radio & reward popups ----------
 const WHO={avi:'אבי (מג"ד)',shachar:'שחר (טען)'};
 let radioT=null;
-function radio(who,text,ms=4200){AUD.radio();radioEl.innerHTML=`<span class="who">${WHO[who]||who}:</span> ${text}`;radioEl.style.display='block';clearTimeout(radioT);radioT=setTimeout(()=>radioEl.style.display='none',ms);}
+function radio(who,text,ms=4200){AUD.radio();radioEl.innerHTML=`<span class="who">${WHO[who]||who}:</span> ${MOBK(text)}`;radioEl.style.display='block';clearTimeout(radioT);radioT=setTimeout(()=>radioEl.style.display='none',ms);}
 function float(text){const d=el('div',{},text);rewEl.appendChild(d);setTimeout(()=>d.remove(),1900);}
 
 // ---------- damage model ----------
@@ -1405,7 +1418,7 @@ function update(dt){
 // ---------- overlays ----------
 let ovMode=null;
 const stars=n=>`<span class="stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(3-n)}</span></span>`;
-function openOv(html,mode){ov.innerHTML=`<div class="gBox">${html}</div>`;ov.classList.add('on');ovMode=mode;keys.clear();if(M&&M.active)M.paused=true;}
+function openOv(html,mode){ov.innerHTML=`<div class="gBox">${MOBK(html)}</div>`;ov.scrollTop=0;ov.classList.add('on');ovMode=mode;keys.clear();if(M&&M.active)M.paused=true;}
 function closeOv(){ov.classList.remove('on');ovMode=null;if(M)M.paused=false;canvas.focus();}
 function statsHTML(){const ri=rankIdx(save.xp),next=RANKS[ri+1];
   const pct=next?Math.round(100*(save.xp-RANKS[ri][0])/(next[0]-RANKS[ri][0])):100;
@@ -1542,7 +1555,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.11 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.12 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1561,7 +1574,7 @@ function menuHTML(){const has=slots.some(Boolean),last=slots[lastSlot]?lastSlot:
     ['opts','אפשרויות','גרפיקה, כינון, אפקטים ושליטה'],['about','אודות','על המשחק והשליטה בטנק'],['exit','יציאה','']];
   tMenu.innerHTML=items.map(([id,l,sub,dis],i)=>`<button data-t="${id}" style="--i:${i}" ${dis?'disabled':''}>${l}${sub?`<small>${sub}</small>`:''}</button>`).join('');
   tMenu.querySelectorAll('button').forEach(b=>b.onclick=()=>({new:subNew,load:subLoad,opts:subOpts,about:subAbout,exit:doExit})[b.dataset.t]());}
-function openSub(name,html){T.sub=name;tPanel.innerHTML=html;tPanel.classList.remove('on');void tPanel.offsetWidth;tPanel.classList.add('on');tEl.classList.add('sub');
+function openSub(name,html){T.sub=name;tPanel.innerHTML=html;tPanel.classList.remove('on');void tPanel.offsetWidth;tPanel.classList.add('on');tPanel.scrollTop=0;requestAnimationFrame(()=>{tPanel.scrollTop=0;});tEl.classList.add('sub');
   tMenu.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.t===name));}
 function closeSub(){T.sub=null;tPanel.classList.remove('on');tEl.classList.remove('sub');tMenu.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));const f=tMenu.querySelector('button:not([disabled])');if(f)f.focus({preventScroll:true});}
 const backBtn='<div class="gBtns"><button id="tBack">חזרה</button></div>';
@@ -1580,7 +1593,7 @@ function subOpts(){
   openSub('opts',`<h2>אפשרויות</h2>
    <div class="opt"><div>דגם טנק<small>מרכבה 4: הדגם המלא. מרכבה 3 בז: צריח עם מיגון דור ד׳ שאנחנו ממדלים בעצמנו – עדיין בפיתוח, בלי פרטים וטקסטורה.</small></div>${seg('tank',[['mk4','מרכבה 4'],['mk3','מרכבה 3 בז (בפיתוח)']])}</div>
    <div class="opt"><div>איכות גרפיקה<small>גבוהה: הצללה סביבתית (SSAO) וצללים 4K, לכרטיס מסך חזק. בינונית: מומלץ למחשב נייד. נמוכה: למחשבים חלשים. הרזולוציה מותאמת אוטומטית כדי לשמור על משחק חלק.</small></div>${seg('gfx',[['high','גבוהה'],['med','בינונית'],['low','נמוכה']])}</div>
-   <div class="opt"><div>רגישות כינון בעכבר<small>בעמדת התותחן · <span id="sensV">${OPT.sens.toFixed(1)}</span>×</small></div><input type="range" id="sensR" min="0.4" max="2.2" step="0.1" value="${OPT.sens}"></div>
+   <div class="opt"><div>${document.body.classList.contains('mob')?'רגישות כינון':'רגישות כינון בעכבר'}<small>בעמדת התותחן · <span id="sensV">${OPT.sens.toFixed(1)}</span>×</small></div><input type="range" id="sensR" min="0.4" max="2.2" step="0.1" value="${OPT.sens}"></div>
    <div class="opt"><div>עשן ירי<small>עשן מלא מסתיר את הכוונת כמה שניות אחרי ירי, כמו במציאות</small></div>${seg('smoke',[[1,'מלא'],[0.5,'מופחת'],[0.15,'מינימלי']])}</div>
    <div class="opt"><div>מונה פריימים (FPS)<small>מציג בפינה את קצב הפריימים ואת רזולוציית הרינדור</small></div>${seg('fps',[[true,'מוצג'],[false,'מוסתר']])}</div>
    <div class="opt"><div>רעד מצלמה<small>בירי, בפיצוצים ובפגיעה בסלעים</small></div>${seg('shake',[[true,'פעיל'],[false,'כבוי']])}</div>
@@ -1588,7 +1601,7 @@ function subOpts(){
    <div class="opt"><div>עוצמה כללית<small><span id="vV">${Math.round(OPT.vol*100)}</span>%</small></div><input type="range" data-vol="vol" min="0" max="1" step="0.05" value="${OPT.vol}"></div>
    <div class="opt"><div>אפקטים ומנוע<small><span id="sfxVV">${Math.round(OPT.sfxV*100)}</span>%</small></div><input type="range" data-vol="sfxV" min="0" max="1" step="0.05" value="${OPT.sfxV}"></div>
    <div class="opt"><div>אווירה ומוזיקה<small>רוח במדבר ומוזיקת התפריט · <span id="ambVV">${Math.round(OPT.ambV*100)}</span>%</small></div><input type="range" data-vol="ambV" min="0" max="1" step="0.05" value="${OPT.ambV}"></div>
-   <div class="opt"><div>השתקה<small>גם מקש K בזמן המשחק</small></div>${seg('mute',[[false,'קול פעיל'],[true,'מושתק']])}</div>
+   <div class="opt"><div>השתקה<small>${document.body.classList.contains('mob')?'':'גם מקש K בזמן המשחק'}</small></div>${seg('mute',[[false,'קול פעיל'],[true,'מושתק']])}</div>
    <div class="opt"><div>מחיקת כל המשחקים השמורים<small>3 המשבצות יתרוקנו. אי אפשר לבטל.</small></div><button id="wipe">מחיקה</button></div>
    ${backBtn}`);
   tPanel.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=sg.dataset.o;let v=b.dataset.v;
@@ -1599,6 +1612,7 @@ function subOpts(){
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
 const VERSIONS=[
+ ['0.12','שיפורי ממשק בעקבות ביקורת: חלונות ותפריטים תמיד נפתחים מלמעלה (לא מוסתרות כותרות או "המשימה הושלמה"); בטלפון הכוונת נקייה – זום בכפתור מענ"ק שבטבעת; המענ"ק בטלפון בגודל אמיתי בפינה הימנית העליונה, הקשה על המפה מחליפה זום; הודעות וכיתובים בטלפון בלי מקשי מקלדת; רמזי הג\'ויסטיק קריאים; המענ"ק מוסתר בתוך הכוונת; תיקון סדר הטקסט ליד הצלב (LAY… / FCS ✓).'],
  ['0.11','אפליקציית אנדרואיד (APK): המשחק כולו בתוך האפליקציה ועובד גם בלי אינטרנט, מסך מלא לרוחב, אייקון משלו. כפתור "חזור" של הטלפון פועל כמו Esc, ו"יציאה" סוגרת את האפליקציה.'],
  ['0.10.1','בקרת איכות לטלפון: כפתורי הכוונת (זום, יציאה) עברו לראש המסך כי לוח הנזק הסתיר אותם; כפתור ☰ לבסיס ולתפריט; הלוח הצדדי מוסתר בטלפון; המענ"ק קטן ולא חוסם את הג\'ויסטיק; תפריט הבסיס ושאר החלונות נגללים כראוי כשהם גבוהים מהמסך; רמזי הג\'ויסטיק נעלמים אחרי שימוש ראשון; מסך הפתיחה מציג את הדגם שנבחר.'],
  ['0.10','משחק בטלפון: ג\'ויסטיק צף בצד שמאל לנסיעה, ג\'ויסטיק צף בצד ימין לצידוד ולהגבהה (עדין יותר בתוך הכוונת), וטבעת פקודות ליד כפתור האש: לזירה, ייצוב, כוונת, מענ"ק, סוג תחמושת ומדף. בטלפון הלוח הצדדי מקופל והמשחק עובר למסך מלא ולרוחב.'],
