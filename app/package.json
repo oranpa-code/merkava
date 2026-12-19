@@ -1,0 +1,18 @@
+{
+  "name": "shen-sela",
+  "version": "0.11.0",
+  "private": true,
+  "scripts": { "prepare-www": "bash prepare.sh" },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0",
+    "@fontsource/heebo": "^5.1.0",
+    "@fontsource/karantina": "^5.1.0",
+    "three": "0.128.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

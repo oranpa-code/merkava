@@ -1,0 +1,49 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'merkava_mk4.glb', 'env/**', 'app/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Install and bundle the game
+        working-directory: app
+        run: npm install --no-audit --no-fund && bash prepare.sh
+      - name: Create Android project
+        working-directory: app
+        run: |
+          npx cap add android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#2a2b20' --splashBackgroundColor '#1d1e18'
+          cp MainActivity.java android/app/src/main/java/com/parnafes/shensela/MainActivity.java
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' $M
+          VER=$(grep -o "<span>v[0-9.]*" www/index.html | head -1 | sed 's/<span>v//')
+          CODE=$(echo "$VER" | awk -F. '{printf "%d", $1*10000+$2*100+$3}')
+          sed -i "s/versionCode 1$/versionCode $CODE/; s/versionName \"1.0\"/versionName \"$VER\"/" android/app/build.gradle
+          echo "VER=$VER" >> $GITHUB_ENV
+          npx cap sync android
+      - name: Build APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Rename
+        run: cp app/android/app/build/outputs/apk/debug/app-debug.apk "shen-sela-v${VER}.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: shen-sela-apk, path: "shen-sela-v*.apk" }
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-v${{ env.VER }}
+          name: "שן סלע v${{ env.VER }} – אנדרואיד"
+          make_latest: true
+          files: shen-sela-v*.apk
+          body: |
+            קובץ התקנה לאנדרואיד. להוריד את ה־APK בטלפון, לפתוח אותו ולאשר "התקנה ממקורות לא ידועים" אם הטלפון מבקש.

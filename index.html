@@ -686,6 +686,7 @@ function toggleHatch(){hatchOpen=!hatchOpen;AUD.hatch();$('hatchB').classList.to
 function toggleStab(){stab=!stab;$('stabB').classList.toggle('on',stab);}
 $('hatchB').onclick=toggleHatch;$('stabB').onclick=toggleStab;$('fireB').onclick=()=>fire();
 $('fireP').addEventListener('pointerdown',e=>{e.preventDefault();fire()});
+try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'})));}catch(_){}
 // ---------- mobile: twin floating joysticks + command ring ----------
 const JOY={mx:0,my:0,ax:0,ay:0},clampJ=x=>Math.max(-1,Math.min(1,x));
 window._JOY=JOY;
@@ -720,7 +721,7 @@ body.mob{overscroll-behavior:none;-webkit-touch-callout:none}
 body.mob:not(.titleOn) #mMenu{display:block}
 body.mob #sFcs{right:auto;left:2%;top:84px;transform:scale(.82);transform-origin:top left}
 body.mob #dmgP{transform:translateX(-50%) scale(.78);transform-origin:bottom center}
-@media (max-height:520px){#title .wrap{transform:translateY(-50%) scale(.74);transform-origin:right center}}
+@media (max-height:520px){#title .wrap{transform:translateY(-50%) scale(.74)!important;transform-origin:right center}}
 #rotMsg{position:fixed;inset:0;z-index:200;background:#0c0d09;color:#ece9dc;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 18px Heebo,system-ui,sans-serif;text-align:center;padding:20px}
 #rotMsg .ph{width:46px;height:78px;border:3px solid #c9b77a;border-radius:9px;animation:rotP 2s ease-in-out infinite}
 @keyframes rotP{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
@@ -1541,7 +1542,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.10.1 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.11 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1598,6 +1599,7 @@ function subOpts(){
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
 const VERSIONS=[
+ ['0.11','אפליקציית אנדרואיד (APK): המשחק כולו בתוך האפליקציה ועובד גם בלי אינטרנט, מסך מלא לרוחב, אייקון משלו. כפתור "חזור" של הטלפון פועל כמו Esc, ו"יציאה" סוגרת את האפליקציה.'],
  ['0.10.1','בקרת איכות לטלפון: כפתורי הכוונת (זום, יציאה) עברו לראש המסך כי לוח הנזק הסתיר אותם; כפתור ☰ לבסיס ולתפריט; הלוח הצדדי מוסתר בטלפון; המענ"ק קטן ולא חוסם את הג\'ויסטיק; תפריט הבסיס ושאר החלונות נגללים כראוי כשהם גבוהים מהמסך; רמזי הג\'ויסטיק נעלמים אחרי שימוש ראשון; מסך הפתיחה מציג את הדגם שנבחר.'],
  ['0.10','משחק בטלפון: ג\'ויסטיק צף בצד שמאל לנסיעה, ג\'ויסטיק צף בצד ימין לצידוד ולהגבהה (עדין יותר בתוך הכוונת), וטבעת פקודות ליד כפתור האש: לזירה, ייצוב, כוונת, מענ"ק, סוג תחמושת ומדף. בטלפון הלוח הצדדי מקופל והמשחק עובר למסך מלא ולרוחב.'],
  ['0.9','בחירת דגם טנק באפשרויות: מרכבה 4 או מרכבה 3 בז (בפיתוח). צריח מרכבה 3 בז עם מיגון דור ד׳ ממודל מאפס לפי שרטוט ותמונות – סבב 2, צורה כללית בלבד.'],
@@ -1634,7 +1636,7 @@ function subAbout(){
    <div class="vlog">${VERSIONS.map(([v,t],k)=>`<div class="vrow${k?'':' cur'}"><b><bdi>${v}</bdi></b><span>${t}</span></div>`).join('')}</div>
    <p style="font-size:12px;color:#9f9a80">גרסת פיתוח · פרק א' (הכשרה) זמין, פרקים ב' ו־ג' בפיתוח.</p>
    <p style="font-size:12px;color:#9f9a80">המשחק, הגזרות והכוחות שבו בדיוניים.</p>${backBtn}`);wireBack();}
-function doExit(){try{window.close();}catch(_){}
+function doExit(){try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A){A.exitApp();return;}}catch(_){}try{window.close();}catch(_){}
   tBye.innerHTML=`<div class="name">שן סלע</div><div style="font-size:18px">תודה ששיחקת, המפקד.</div><div style="color:#9f9a80;font-size:13px">אפשר לסגור את החלון עכשיו. אם הפעלת את הגרסה המקומית, סגור גם את החלון השחור של השרת.</div><div class="gBtns"><button id="tRet">חזרה לתפריט</button></div>`;
   tBye.classList.add('on');tBye.querySelector('#tRet').onclick=()=>tBye.classList.remove('on');}
 function showTitle(first){
