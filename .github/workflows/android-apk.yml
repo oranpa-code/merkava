@@ -33,7 +33,10 @@ jobs:
           npx cap sync android
       - name: Build APK
         working-directory: app/android
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          # fixed signing key, so a new version installs over the old one and keeps the saved game
+          mkdir -p ~/.android && cp ../debug.keystore ~/.android/debug.keystore
+          ./gradlew assembleDebug --no-daemon
       - name: Rename
         run: cp app/android/app/build/outputs/apk/debug/app-debug.apk "shen-sela-v${VER}.apk"
       - uses: actions/upload-artifact@v4
