@@ -682,8 +682,8 @@ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
   for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(k));});
 ts.addEventListener('input',()=>{if(G.travMul()>0)turretA=-ts.value*D2R;else ts.value=-turretA/D2R;});es.addEventListener('input',()=>{elev=es.value*D2R});
 for(const s of[ts,es])s.addEventListener('change',()=>{s.blur();canvas.focus()});
-function toggleHatch(){hatchOpen=!hatchOpen;AUD.hatch();$('hatchB').classList.toggle('on',hatchOpen);$('hatchB').textContent=hatchOpen?'סגור צריח':'פתח צריח';}
-function toggleStab(){stab=!stab;$('stabB').classList.toggle('on',stab);}
+function toggleHatch(){hatchOpen=!hatchOpen;AUD.hatch();if(window.ALERT&&!document.body.classList.contains('titleOn'))ALERT('מדף מפקד: '+(hatchOpen?'פתוח':'סגור'),'info',1100);$('hatchB').classList.toggle('on',hatchOpen);$('hatchB').textContent=hatchOpen?'סגור צריח':'פתח צריח';}
+function toggleStab(){stab=!stab;if(window.ALERT)ALERT('ייצוב: '+(stab?'פעיל ✓':'כבוי'),'info',1100);$('stabB').classList.toggle('on',stab);}
 $('hatchB').onclick=toggleHatch;$('stabB').onclick=toggleStab;$('fireB').onclick=()=>fire();
 $('fireP').addEventListener('pointerdown',e=>{e.preventDefault();fire()});
 try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape'})));}catch(_){}
@@ -721,6 +721,7 @@ body.mob:not(.titleOn) #mAct{display:block}
 #mAct .a0{right:113px;bottom:13px}#mAct .a1{right:100px;bottom:63px}#mAct .a2{right:63px;bottom:100px}#mAct .a3{right:13px;bottom:113px}
 #mAct .a4{right:150px;bottom:120px;width:48px;height:48px;font-size:11px}#mAct .a5{right:100px;bottom:150px;width:48px;height:48px;font-size:11px}
 body.mob .pad{display:none!important}
+#title .opt input[type=range],.pOpts input[type=range]{direction:rtl}
 #loadC{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:60;width:min(420px,70vw);text-align:center;color:#e6d9a2;font:600 14px Heebo,system-ui,sans-serif;text-shadow:0 1px 3px #000;transition:opacity .6s}
 #loadC .lb{height:6px;margin:8px 0 4px;background:rgba(0,0,0,.45);border:1px solid rgba(230,217,162,.4);border-radius:4px;overflow:hidden}#loadC .lb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9c8a4a,#f0e2a8);transition:width .3s}
 #loadC .lp{font-size:11px;color:#bdb89c}#loadC.done{opacity:0}
@@ -1055,7 +1056,7 @@ function loop(){
   thr+=((imm?0:fwd)-thr)*Math.min(1,(fwd?3.2:6)*dt);steer+=((imm?0:st)-steer)*Math.min(1,(st?2.6:4.5)*dt);
   {const vmax=(v>=0?16.7:5.5)*sM,vr=Math.min(1,Math.abs(v)/Math.max(vmax,.1));
    if(Math.abs(thr)>.02&&!imm){const braking=Math.abs(v)>.25&&Math.sign(v)!==Math.sign(thr);v+=thr*(braking?8.5:3.4*G.accMul()*(1-.72*vr*vr))*dt;}
-   const drag=(imm?14:(fwd?.15:1.5+Math.abs(v)*.09))*dt;v=Math.abs(v)<=drag?0:v-Math.sign(v)*drag;}
+   const drag=(imm?14:(fwd?.15:2.2+Math.abs(v)*.12))*dt;v=Math.abs(v)<=drag?0:v-Math.sign(v)*drag;}
   if(fwd||Math.abs(v)>.4)v-=9.8*Math.sin(slopeP)*dt*.8;   // gravity along the slope (brakes hold when idle)
   v=Math.max(-5.5*sM,Math.min(16.7*sM,v));
   const tgtW=imm?0:steer*(.72-.34*Math.min(1,Math.abs(v)/16.7))*Math.min(1,.4+sM*.6);omega+=(tgtW-omega)*Math.min(1,3*dt);
@@ -1190,7 +1191,7 @@ button.pri{background:#8a7d45;border-color:#d8c582;font-weight:700}
 .gObj{margin:6px 0;padding-right:18px;font-size:14px;line-height:1.8}
 .gRew{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 .gRew td{padding:5px 6px;border-bottom:1px solid #3a392f}.gRew td.v{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
-.gRew tr.tot td{font-weight:800;color:#f1e3a6;border-bottom:none;font-size:15px}
+.gRew tr.tot td{font-weight:800;color:#f1e3a6;border-bottom:none;font-size:15px}.gRew tr.tot td.neg{color:#ef8f78}
 .neg{color:#e08a70}.pos{color:#a8d878}
 .gShop{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .gItem{background:#24251e;border:1px solid #4e4c3b;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
@@ -1204,6 +1205,7 @@ button.pri{background:#8a7d45;border-color:#d8c582;font-weight:700}
   background:rgba(60,10,6,.82);border:2px solid #ff6a4a;color:#ffe2d8;box-shadow:0 0 28px rgba(255,70,40,.45),0 6px 20px rgba(0,0,0,.5);text-shadow:0 1px 3px #000}
 #alertC.on{display:block}#alertC.pop{animation:aPop .5s ease-out}
 #alertC.warn{background:rgba(58,44,8,.85);border-color:#f0c040;color:#fff2c8;box-shadow:0 0 24px rgba(240,190,60,.35)}
+#alertC.info{font-size:16px;padding:7px 16px;background:rgba(20,22,16,.85);border-color:#c9b77a;color:#f4ecd2;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 #alertC.ok{background:rgba(14,44,16,.85);border-color:#7cd65a;color:#e2ffd6;box-shadow:0 0 20px rgba(120,214,90,.35)}
 @keyframes aPop{0%{transform:translate(-50%,-50%) scale(1.35);opacity:0}40%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
 #repC{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:11;pointer-events:none;display:none;width:92px;text-align:center;color:#e6f5d8;font:700 12px Heebo,system-ui,sans-serif;text-shadow:0 1px 3px #000}
@@ -1394,14 +1396,15 @@ function resetTank(){const d=tank.position.clone();tank.position.set(0,0,0);d.su
   for(const q of shells.slice())fxDrop(q.s);shells.length=0;reload=0;}
 
 // ---------- mission flow ----------
-function startMission(i){closeOv();clearObjs();if(sightMode)toggleSight(false);resetTank();resetDamage();FCS.newWeather();FCS.clear();
+function startMission(i){$('tgt').parentElement.style.display='';closeOv();clearObjs();if(sightMode)toggleSight(false);resetTank();resetDamage();FCS.newWeather();FCS.clear();
   const def=MISSIONS[i];
   M={def,idx:i,active:true,paused:false,t:0,shots:0,hits:0,need:0,ammo:def.ammo,streak:true,damaged:false,earn:{},lines:[]};
   def.setup();setView('iso');
   mHud.style.display='block';$('resetB').style.display='none';
   radio('avi',`משימה: ${def.name}. בהצלחה!`,2400);}
 function freeDrive(){closeOv();clearObjs();M=null;spawnTargets(MDATA.m1T.map(([x,z])=>({x,z})));resetDamage();FCS.newWeather();FCS.clear();
-  mHud.style.display='none';$('resetB').style.display='';radio('avi','נסיעה חופשית. אין יעדים ואין תשלום על פגזים. M חוזר לבסיס.',3500);}
+  mHud.innerHTML='<div class="t">נסיעה חופשית</div><div>בלי יעדים ובלי תשלום על פגזים · לוחות מטרה לאימון</div>';mHud.style.display='block';$('tgt').parentElement.style.display='none';$('resetB').style.display='';
+  radio('avi','נסיעה חופשית. אין יעדים ואין תשלום על פגזים. '+(document.body.classList.contains('mob')?'☰ חוזר לבסיס.':'Esc חוזר לבסיס.'),3500);}
 function earn(key,label,xp,c){const e=M.earn[key]||(M.earn[key]={label,n:0,xp:0,c:0});e.n++;e.xp+=xp;e.c+=c;}
 function endMission(win,reason){if(!M||!M.active)return;M.active=false;M.win=win;M.reason=reason||'';
   const def=M.def;
@@ -1517,23 +1520,23 @@ function showDebrief(){if(!M||M.active)return;const r=M.result,def=M.def;
    ${M.win?`<div class="bigStars">${[0,1,2].map(k=>`<span class="${k<r.stars?'on':''}" style="animation-delay:${.25+k*.35}s">★</span>`).join('')}</div>`:`<div class="gBrief">${M.reason}</div>`}
    <div class="gStats"><div class="gStat">פגיעות <b>${M.hits}</b></div><div class="gStat">פגזים <b>${M.shots}</b></div><div class="gStat">דיוק <b>${Math.round(r.acc*100)}%</b></div><div class="gStat">זמן <b>${Math.floor(M.t/60)}:${String(Math.floor(M.t%60)).padStart(2,'0')}</b></div></div>
    <table class="gRew">${rows}<tr><td>תחמושת (${M.shots} פגזים)</td><td class="v"></td><td class="v neg">−${r.ammoC} ⛁</td></tr>
-   <tr class="tot"><td>סה"כ</td><td class="v">+${r.xp} XP</td><td class="v ${r.c<0?'neg':'pos'}">${r.c>=0?'+':''}${r.c} ⛁</td></tr></table>
+   <tr class="tot"><td>סה"כ</td><td class="v">+${r.xp} XP</td><td class="v ${r.c<0?'neg':'pos'}">${r.c>=0?'+'+r.c:'−'+Math.abs(r.c)} ⛁</td></tr></table>
    ${r.rankUp?`<div class="gBrief"><div class="who">📻 ${WHO.avi}</div>מזל טוב! עלית לדרגת <b>${r.rankUp}</b>. בחנות נפתחו פריטים חדשים.</div>`:''}
    ${statsHTML()}
    <div class="gBtns">${hasNext&&M.win?'<button class="pri" id="gNext">המשימה הבאה</button>':''}<button ${M.win&&hasNext?'':'class="pri"'} id="gAgain">שוב</button><button id="gBase">לבסיס</button><button id="gShop2">חנות</button></div>`,'debrief');
   const i=M.idx,b=id=>ov.querySelector('#'+id);
   if(b('gNext'))b('gNext').onclick=()=>showBrief(i+1);
   b('gAgain').onclick=()=>startMission(i);b('gBase').onclick=()=>{endToBase();};b('gShop2').onclick=()=>{endToBase(true);};}
-function endToBase(shop){clearObjs();M=null;mHud.style.display='none';$('resetB').style.display='';spawnTargets(MDATA.m1T.map(([x,z])=>({x,z})));resetTank();resetDamage();shop?showShop():showBase();}
+function endToBase(shop){clearObjs();M=null;mHud.style.display='none';$('tgt').parentElement.style.display='';$('resetB').style.display='';spawnTargets(MDATA.m1T.map(([x,z])=>({x,z})));resetTank();resetDamage();shop?showShop():showBase();}
 function showShop(){const ri=rankIdx(save.xp);
   const items=SHOP.map(it=>{const o=own(it.id),lockR=ri<it.rank,poor=save.coins<it.price;
     return `<div class="gItem${o?' owned':''}"><div class="n">${it.name}</div><div class="d">${it.desc}</div>
-      <div>${o?'✔ נרכש':lockR?`🔒 דורש דרגת ${RANKS[it.rank][1]}`:`<b>${it.price} ⛁</b>`}</div>
+      <div>${o?'✔ נרכש':lockR?`🔒 דורש דרגת ${RANKS[it.rank][1]} · ${it.price} ⛁`:`<b>${it.price} ⛁</b>`}</div>
       ${o||lockR?'':`<button data-buy="${it.id}" ${poor?'disabled':''}>${poor?'אין מספיק מטבעות':'קנייה'}</button>`}</div>`;}).join('');
   openOv(`<h2>חנות הגדוד</h2><div class="gSub">שדרוגים קבועים לטנק. נשארים איתך לכל המשימות.</div>${statsHTML()}<div class="gShop">${items}</div>
     <div class="gBtns"><button class="pri" id="gBack">חזרה לבסיס</button></div>`,'shop');
   ov.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id===b.dataset.buy);
-    if(save.coins<it.price)return;save.coins-=it.price;save.owned[it.id]=true;persist();
+    if(save.coins<it.price)return;if(!b.dataset.arm){ov.querySelectorAll('[data-arm]').forEach(x=>{delete x.dataset.arm;x.textContent='קנייה';});b.dataset.arm=1;b.textContent=`אישור: ${it.price} ⛁`;b.classList.add('pri');return;}save.coins-=it.price;save.owned[it.id]=true;persist();
     if(it.id==='repair')rep.T=3;showShop();});
   ov.querySelector('#gBack').onclick=showBase;}
 function esc(){if(T.on)return T.back();if(ovMode==='pause')return closeOv();if(ovMode==='popts')return showPause();
@@ -1578,7 +1581,7 @@ body.touchOff .pad{display:none!important}body.touchOn .pad{display:grid!importa
   radial-gradient(120% 90% at 28% 58%,transparent 30%,rgba(6,7,5,.55) 72%,rgba(6,7,5,.92) 100%),
   linear-gradient(270deg,rgba(8,9,6,.88) 0%,rgba(8,9,6,.55) 34%,rgba(8,9,6,0) 62%)}
 #title .bar{position:absolute;left:0;right:0;height:7.5vh;background:#050604;z-index:2;transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
-#title .bar.t{top:0}#title .bar.b{bottom:0}
+#title .bar.t{top:-6px;padding-top:6px}#title .bar.b{bottom:-14px;padding-bottom:14px}
 #title.intro .bar.t{transform:translateY(-100%)}#title.intro .bar.b{transform:translateY(100%)}
 #title .fade{position:absolute;inset:0;background:#000;z-index:5;pointer-events:none;opacity:0;transition:opacity 1.8s ease}
 #title.intro .fade{opacity:1;transition:none}
@@ -1631,14 +1634,15 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.14 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.15 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
 const slotSum=sv=>{const st=Object.values(sv.stars||{}).reduce((a,b)=>a+b,0);return `${RANKS[rankIdx(sv.xp)][1]} · ${sv.xp} XP · ${sv.coins} מטבעות · ${st}/${MISSIONS.length*3} כוכבים`;};
 const T={on:false,sub:null,a:0,fireT:6,
  cam(dt){if(!T.on)return false;T.a+=dt*.07;const R=13.5,tp=tank.position;
-   camera.position.set(tp.x+Math.cos(T.a)*R,tp.y+3.1+Math.sin(T.a*.7)*.6,tp.z+Math.sin(T.a)*R);camera.up.set(0,1,0);camera.lookAt(tp.x,tp.y+1.5,tp.z);
+   camera.position.set(tp.x+Math.cos(T.a)*R,tp.y+3.1+Math.sin(T.a*.7)*.6,tp.z+Math.sin(T.a)*R);camera.up.set(0,1,0);
+   {const fx=tp.x-camera.position.x,fz=tp.z-camera.position.z,fl=Math.hypot(fx,fz)||1,narrow=innerWidth<900,k=narrow?0:(T.sub?-.8:3.4);camera.lookAt(tp.x+(-fz/fl)*k,tp.y+1.5,tp.z+(fx/fl)*k);}
    turretA=Math.sin(T.a*1.7)*.75;elev=(3+Math.sin(T.a*2.3)*3)*D2R;
    T.fireT-=dt;if(T.fireT<=0){T.fireT=9+Math.random()*5;reload=0;fire();}
    const w=innerWidth,h=innerHeight;if(w>900)camera.setViewOffset(w,h,w*.17,0,w,h);else camera.clearViewOffset();
@@ -1650,6 +1654,8 @@ function menuHTML(){const has=slots.some(Boolean),last=slots[lastSlot]?lastSlot:
     ['opts','אפשרויות','גרפיקה, כינון, אפקטים ושליטה'],['about','אודות','על המשחק והשליטה בטנק'],['exit','יציאה','']];
   tMenu.innerHTML=items.map(([id,l,sub,dis],i)=>`<button data-t="${id}" style="--i:${i}" ${dis?'disabled':''}>${l}${sub?`<small>${sub}</small>`:''}</button>`).join('');
   tMenu.querySelectorAll('button').forEach(b=>b.onclick=()=>({cont:()=>{useSlot(last,false);closeTitle();showBase();},new:subNew,load:subLoad,opts:subOpts,about:subAbout,exit:doExit})[b.dataset.t]());}
+addEventListener('keydown',e=>{if(e.key!=='Tab'||!T.on||!T.sub)return;const f=[...tPanel.querySelectorAll('button,input,[tabindex]')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;
+  const i=f.indexOf(document.activeElement);e.preventDefault();f[(i<0?0:(i+(e.shiftKey?-1:1)+f.length)%f.length)].focus();},true);
 function openSub(name,html){T.sub=name;tPanel.innerHTML=html;tPanel.classList.remove('on');void tPanel.offsetWidth;tPanel.classList.add('on');tPanel.scrollTop=0;requestAnimationFrame(()=>{tPanel.scrollTop=0;});tEl.classList.add('sub');
   tMenu.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',b.dataset.t===name));}
 function closeSub(){T.sub=null;tPanel.classList.remove('on');tEl.classList.remove('sub');tMenu.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));const f=tMenu.querySelector('button:not([disabled])');if(f)f.focus({preventScroll:true});}
@@ -1702,6 +1708,7 @@ window.GOPTS={html:()=>`<div class="pOpts">
   root.querySelectorAll('[data-vol]').forEach(x=>x.oninput=()=>{OPT[x.dataset.vol]=+x.value;const l=root.querySelector('#vV');if(l)l.textContent=Math.round(OPT.vol*100);applyOpts();});
   const r=root.querySelector('#sensR');if(r)r.oninput=()=>{OPT.sens=+r.value;root.querySelector('#sensV').textContent=OPT.sens.toFixed(1);applyOpts();};}};
 const VERSIONS=[
+ ['0.15','סגירת כל הממצאים הפתוחים: מענ"ק במסך מלא (הקשה על הכותרת או Shift+N); האטה חזקה יותר כשמשחררים גז; אישור לפני קנייה בחנות ומחיר גלוי גם לפריטים נעולים; הודעה כשמפעילים ייצוב או פותחים מדף; כרטיס "נסיעה חופשית"; מילון מונחי הכוונת במסך אודות; תווית הטווח במענ"ק לא מסתירה מטרות; סכום שלילי באדום; המקש Tab נשאר בתוך החלון; הטנק במסך הפתיחה לא מסתיר את הלוגו; סליידרים מימין לשמאל.'],
  ['0.14','ליטוש ממשק – גל 3: מסך טעינה עם פס התקדמות (התפריט נפתח כשהכל מוכן); "המשך" ראשון בתפריט כשיש משחק שמור; הדרכה חיה במשימה 1 (כוונת ← לזירה ← אש, עם כפתור מהבהב בטלפון); כוכבים גדולים עם אנימציה בסיכום; הודעה כשיורים בזמן טעינה; רגישות לג\'ויסטיק הצריח; ממשק גדול יותר במסך גדול ובטאבלט; פחות פסים שחורים בטלפון; פרקים נעולים בשורה אחת; מונחים אחידים (XP); שליטה בטלפון במסך אודות.'],
  ['0.13','שיפורי ממשק – גל 2: תפריט הפסקה קומפקטי (המשך, התחלה מחדש, אפשרויות בתוך המשחק, בסיס, נטישה ותפריט ראשי – עם אישור לפעולות שמוחקות התקדמות); הלוח הצדדי במחשב מקופל כברירת מחדל ונקי מכלי צפייה במודל; התראה גדולה במרכז המסך כשמערכת מושבתת, והודעות קריטיות בקשר כבר לא נדרסות; הודעה כשמנסים לנסוע עם טנק משותק; טבעת התקדמות עם ספירה לאחור בזמן תיקון.'],
  ['0.12','שיפורי ממשק בעקבות ביקורת: חלונות ותפריטים תמיד נפתחים מלמעלה (לא מוסתרות כותרות או "המשימה הושלמה"); בטלפון הכוונת נקייה – זום בכפתור מענ"ק שבטבעת; המענ"ק בטלפון בגודל אמיתי בפינה הימנית העליונה, הקשה על המפה מחליפה זום; הודעות וכיתובים בטלפון בלי מקשי מקלדת; רמזי הג\'ויסטיק קריאים; המענ"ק מוסתר בתוך הכוונת; תיקון סדר הטקסט ליד הצלב (LAY… / FCS ✓).'],
@@ -1732,6 +1739,8 @@ function subAbout(){
    <h3>שליטה</h3>
    <div class="kb"><span>W A S D</span><span>נסיעה ופנייה</span><span>Q E · R F</span><span>צידוד צריח · הגבהת תותח</span><span>C</span><span>עמדת תותחן (גרירה לכינון)</span>
    <span>L · V</span><span>לזירה · החלפת תחמושת</span><span>Space</span><span>ירי</span><span>X · Esc</span><span>תיקון שטח · הפסקה</span><span>T · H</span><span>ייצוב · מדף מפקד</span><span>N · K</span><span>מענ"ק · השתקה</span><span>\`</span><span>מונה פריימים</span></div>
+   <h3>מילון הכוונת</h3>
+   <p>AMMO – תחמושת · RANGE – טווח (מהלזירה) · X-WIND – רוח צד · CANT – נטיית הטנק לצד · AIR – טמפרטורה ולחץ אוויר · SUPEREL – הגבהה שמחשב הירי מוסיף · STATUS – מצב: READY מוכן, LAYING התותח מתכוון, LOADING טוען, NO RANGE צריך לזירה · FCS ✓ – מחשב הירי סיים לכוון.</p>
    <h3>שליטה בטלפון ובטאבלט</h3>
    <p>אגודל שמאל בכל מקום בחצי השמאלי: ג'ויסטיק נסיעה. אגודל ימין בחצי הימני: צידוד והגבהה (עדין יותר בכוונת). בפינה הימנית: אש, לזירה, ייצוב, כוונת, מענ"ק (בתוך הכוונת – זום), תחמושת ומדף. ☰ – הפסקה. גרירה בחלק העליון של המסך מסובבת את המצלמה.</p>
    <h3>קרדיטים</h3>
@@ -1948,6 +1957,10 @@ const BMS=(()=>{
 #bms{position:absolute;left:12px;top:178px;z-index:8;width:300px;background:linear-gradient(180deg,#3b3b31,#25261e);border:1px solid #6d6a52;border-radius:12px;padding:7px 9px 9px;
   box-shadow:0 8px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);color:#d6d2c0;user-select:none}
 #bms.off{display:none}
+#bms .hd{cursor:pointer}#bms .bx{font-style:normal;color:#e6d9a2;margin-inline-start:4px}
+#bms.big{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%) scale(1.75)!important;z-index:30!important;pointer-events:auto!important}
+body.mob #bms.big{transform:translate(-50%,-50%) scale(1.6)!important;width:220px!important}
+@media (max-height:700px){#bms.big{transform:translate(-50%,-50%) scale(1.3)!important}}
 #bms .hd{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#bdb89c;margin-bottom:5px}
 #bms .hd b{color:#e6d9a2;font-size:12px}
 #bms .led{width:7px;height:7px;border-radius:50%;background:#7cff5a;box-shadow:0 0 6px #7cff5a;display:inline-block;margin-inline-end:6px;vertical-align:middle}
@@ -1960,7 +1973,7 @@ body.titleOn #bms{display:none!important}
 @media (max-width:700px){#bms{width:190px;top:auto;bottom:200px;left:8px;padding:5px}#bms .st,#bms .hd span{display:none}}
 `;document.head.appendChild(css);
  const box=document.createElement('div');box.id='bms';
- box.innerHTML=`<div class="hd"><b><span class="led"></span>מענ"ק · יתו"ש מפקד</b><span id="bmsMode">צפון למעלה</span></div>
+ box.innerHTML=`<div class="hd" title="הגדלה / הקטנה"><b><span class="led"></span>מענ"ק · יתו"ש מפקד <i class="bx">⤢</i></b><span id="bmsMode">צפון למעלה</span></div>
   <div class="scr"><canvas width="560" height="460"></canvas></div>
   <div class="keys"><button data-k="in">+ קרוב</button><button data-k="out">− רחוק</button><button data-k="rot">צפון/כיוון</button><button data-k="hide">הסתר</button></div>
   <div class="st" id="bmsSt"></div>`;
@@ -2015,7 +2028,7 @@ body.titleOn #bms{display:none!important}
    const [tx,ty]=w2s(cx,cz);
    if(fs.valid&&fs.pt){const [lx,ly]=w2s(fs.pt.x,fs.pt.z);ctx.setLineDash([10,6]);ctx.strokeStyle='rgba(255,205,60,.95)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(lx,ly);ctx.stroke();ctx.setLineDash([]);
      if(!fs.tgt){ctx.strokeStyle='#ffd25a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(lx-7,ly-7);ctx.lineTo(lx+7,ly+7);ctx.moveTo(lx+7,ly-7);ctx.lineTo(lx-7,ly+7);ctx.stroke();}
-     const mx=(tx+lx)/2,my=(ty+ly)/2,lab=Math.round(fs.R)+' m';ctx.font='bold 16px monospace';const tw=ctx.measureText(lab).width+12;
+     const dl=Math.hypot(lx-tx,ly-ty)||1,mx=tx+(lx-tx)*.38+(-(ly-ty)/dl)*16,my=ty+(ly-ty)*.38+((lx-tx)/dl)*16,lab=Math.round(fs.R)+' m';ctx.font='bold 16px monospace';const tw=ctx.measureText(lab).width+12;
      ctx.fillStyle='rgba(10,14,8,.85)';ctx.fillRect(mx-tw/2,my-11,tw,22);ctx.strokeStyle='#ffd25a';ctx.lineWidth=1.5;ctx.strokeRect(mx-tw/2,my-11,tw,22);ctx.fillStyle='#ffe28a';ctx.fillText(lab,mx,my+1);}
    if(laseFlash>0&&fs.pt){const [lx,ly]=w2s(fs.pt.x,fs.pt.z);ctx.strokeStyle=`rgba(255,230,120,${laseFlash})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(lx,ly,10+40*(1-laseFlash),0,PI*2);ctx.stroke();}
    // own tank: hull heading + gun line + friendly armour symbol
@@ -2045,6 +2058,8 @@ body.titleOn #bms{display:none!important}
    if(k2==='rot'){headUp=!headUp;box.querySelector('#bmsMode').textContent=headUp?'כיוון הטנק למעלה':'צפון למעלה';}
    if(k2==='hide')toggle(false);canvas.focus();draw();});
  document.getElementById('bmsB').onclick=()=>{toggle();canvas.focus();};
+ const big=()=>{box.classList.toggle('big');canvas.focus();};box.querySelector('.hd').addEventListener('click',big);
+ addEventListener('keydown',e=>{if(e.code==='KeyN'&&e.shiftKey&&!e.repeat){if(!on)toggle(true);big();}});
  if(matchMedia('(max-width:700px)').matches)toggle(false);
  return{tick,toggle};
 })();
