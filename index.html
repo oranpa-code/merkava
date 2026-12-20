@@ -1634,7 +1634,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.15 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.15.1</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1708,6 +1708,7 @@ window.GOPTS={html:()=>`<div class="pOpts">
   root.querySelectorAll('[data-vol]').forEach(x=>x.oninput=()=>{OPT[x.dataset.vol]=+x.value;const l=root.querySelector('#vV');if(l)l.textContent=Math.round(OPT.vol*100);applyOpts();});
   const r=root.querySelector('#sensR');if(r)r.oninput=()=>{OPT.sens=+r.value;root.querySelector('#sensV').textContent=OPT.sens.toFixed(1);applyOpts();};}};
 const VERSIONS=[
+ ['0.15.1','הוסר הכיתוב שסימן את המשחק כגרסה לא סופית, ממסך הפתיחה וממסך אודות.'],
  ['0.15','סגירת כל הממצאים הפתוחים: מענ"ק במסך מלא (הקשה על הכותרת או Shift+N); האטה חזקה יותר כשמשחררים גז; אישור לפני קנייה בחנות ומחיר גלוי גם לפריטים נעולים; הודעה כשמפעילים ייצוב או פותחים מדף; כרטיס "נסיעה חופשית"; מילון מונחי הכוונת במסך אודות; תווית הטווח במענ"ק לא מסתירה מטרות; סכום שלילי באדום; המקש Tab נשאר בתוך החלון; הטנק במסך הפתיחה לא מסתיר את הלוגו; סליידרים מימין לשמאל.'],
  ['0.14','ליטוש ממשק – גל 3: מסך טעינה עם פס התקדמות (התפריט נפתח כשהכל מוכן); "המשך" ראשון בתפריט כשיש משחק שמור; הדרכה חיה במשימה 1 (כוונת ← לזירה ← אש, עם כפתור מהבהב בטלפון); כוכבים גדולים עם אנימציה בסיכום; הודעה כשיורים בזמן טעינה; רגישות לג\'ויסטיק הצריח; ממשק גדול יותר במסך גדול ובטאבלט; פחות פסים שחורים בטלפון; פרקים נעולים בשורה אחת; מונחים אחידים (XP); שליטה בטלפון במסך אודות.'],
  ['0.13','שיפורי ממשק – גל 2: תפריט הפסקה קומפקטי (המשך, התחלה מחדש, אפשרויות בתוך המשחק, בסיס, נטישה ותפריט ראשי – עם אישור לפעולות שמוחקות התקדמות); הלוח הצדדי במחשב מקופל כברירת מחדל ונקי מכלי צפייה במודל; התראה גדולה במרכז המסך כשמערכת מושבתת, והודעות קריטיות בקשר כבר לא נדרסות; הודעה כשמנסים לנסוע עם טנק משותק; טבעת התקדמות עם ספירה לאחור בזמן תיקון.'],
@@ -1751,7 +1752,7 @@ function subAbout(){
    <p class="credit"><b>מנוע:</b> <bdi dir="ltr">Three.js + WebGL</bdi>.</p>
    <h3>גרסה ${VER} · יומן עדכונים</h3>
    <div class="vlog">${VERSIONS.map(([v,t],k)=>`<div class="vrow${k?'':' cur'}"><b><bdi>${v}</bdi></b><span>${t}</span></div>`).join('')}</div>
-   <p style="font-size:12px;color:#9f9a80">גרסת פיתוח · פרק א' (הכשרה) זמין, פרקים ב' ו־ג' בפיתוח.</p>
+   <p style="font-size:12px;color:#9f9a80">פרק א' (הכשרה) זמין. פרקים ב' ו־ג' יגיעו בעדכונים הבאים.</p>
    <p style="font-size:12px;color:#9f9a80">המשחק, הגזרות והכוחות שבו בדיוניים.</p>${backBtn}`);wireBack();}
 function doExit(){try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A){A.exitApp();return;}}catch(_){}try{window.close();}catch(_){}
   tBye.innerHTML=`<div class="name">שן סלע</div><div style="font-size:18px">תודה ששיחקת, המפקד.</div><div style="color:#9f9a80;font-size:13px">אפשר לסגור את החלון עכשיו.</div><div class="gBtns"><button id="tRet">חזרה לתפריט</button></div>`;
