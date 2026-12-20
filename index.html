@@ -77,7 +77,7 @@ button.lase{background:#2c3a1e;border-color:#6f9a40;color:#c8ff9a}
 <div class="panel" id="panel">
   <div class="head"><h1>מרכבה סימן 4</h1><button id="col" title="הסתר/הצג">−</button></div>
   <div class="body">
-    <div class="sub">תותח 120 מ"מ · מודל אינטראקטיבי</div>
+    <div class="sub">פקודות ומקשים</div>
     <div class="lbl"><span>צידוד צריח</span><span id="tv">0°</span></div>
     <input type="range" dir="ltr" style="direction:ltr" id="ts" min="-180" max="180" step="0.5" value="0">
     <div class="lbl"><span>הגבהת תותח</span><span id="ev">0.0°</span></div>
@@ -714,6 +714,9 @@ body.mob:not(.titleOn) #mAct{display:block}
 #mAct .a0{right:113px;bottom:13px}#mAct .a1{right:100px;bottom:63px}#mAct .a2{right:63px;bottom:100px}#mAct .a3{right:13px;bottom:113px}
 #mAct .a4{right:150px;bottom:120px;width:48px;height:48px;font-size:11px}#mAct .a5{right:100px;bottom:150px;width:48px;height:48px;font-size:11px}
 body.mob .pad{display:none!important}
+#panel .lbl,#panel #ts,#panel #es,#panel .btns:has([data-view]){display:none}
+#panel{width:auto;min-width:210px}#panel.collapsed{min-width:0}#panel .head h1{cursor:pointer}
+#panel.collapsed .head h1::after{content:' · פקודות ומקשים';font-size:11px;font-weight:400;color:#bdb89c}
 body.mob #tHint{display:none}
 body.mob #repB{white-space:nowrap}
 #retR,#retF{direction:ltr;unicode-bidi:bidi-override}
@@ -774,7 +777,9 @@ body.mob #dmgP{transform:translateX(-50%) scale(.78);transform-origin:bottom cen
  setTimeout(()=>{if(!matchMedia('(pointer:coarse)').matches)return;const p=$('panel');if(p&&!p.classList.contains('collapsed')){p.classList.add('collapsed');$('col').textContent='+';}try{BMS.toggle(false)}catch(_){}},0);
 })();
 
-$('col').onclick=()=>{const c=$('panel').classList.toggle('collapsed');$('col').textContent=c?'+':'−';};
+$('col').onclick=()=>{const c=$('panel').classList.toggle('collapsed');$('col').textContent=c?'+':'−';try{localStorage.setItem('ss_panel',c?'0':'1')}catch(_){}};
+{let o=null;try{o=localStorage.getItem('ss_panel')}catch(_){}if(o!=='1'){$('panel').classList.add('collapsed');$('col').textContent='+';}}
+$('panel').querySelector('.head h1').addEventListener('click',()=>$('col').click());
 $('resetB').onclick=()=>{const d=tank.position.clone();tank.position.set(0,0,0);d.sub(tank.position);camera.position.sub(d);controls.target.sub(d);
   v=omega=heading=turretA=elev=0;rock.z=rock.vz=rock.x=rock.vx=0;};
 // ---------- gunner sight (עמדת תותחן) ----------
@@ -1022,6 +1027,7 @@ function loop(){
   const fwd=clampJ((has('KeyW')||has('ArrowUp'))-(has('KeyS')||has('ArrowDown'))-JOY.my);
   const st=clampJ((has('KeyA')||has('ArrowLeft'))-(has('KeyD')||has('ArrowRight'))-JOY.mx);
   const v0=v;
+  if(G.immobile()&&Math.abs(fwd)>.3&&window.ALERT&&(!window._imT||performance.now()-window._imT>3500)){window._imT=performance.now();ALERT(document.body.classList.contains('mob')?'🔧 הטנק משותק – הקש "תיקון"':'🔧 הטנק משותק – תיקון שטח (X)','warn',2600);}
   const imm=G.immobile(),climb=Math.max(0,Math.sin(slopeP)*Math.sign(v||fwd)),sM=G.spdMul()*Math.max(.12,1-climb*2.3);
   thr+=((imm?0:fwd)-thr)*Math.min(1,(fwd?3.2:6)*dt);steer+=((imm?0:st)-steer)*Math.min(1,(st?2.6:4.5)*dt);
   {const vmax=(v>=0?16.7:5.5)*sM,vr=Math.min(1,Math.abs(v)/Math.max(vmax,.1));
@@ -1147,6 +1153,13 @@ const css=document.createElement('style');css.textContent=`
 .gCard .n{font-weight:800;font-size:15px}.gCard .d{font-size:12px;color:#b9b49a;margin-top:2px}
 .stars{color:#f0c040;letter-spacing:2px;font-size:15px}.stars .off{color:#555243}
 .gBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.gOv.pause .gBox{max-width:440px;width:min(440px,92vw)}
+.pCard h2{margin:2px 0 8px}
+.pStat{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:14px;color:#cfc9ad;margin:4px 0 14px}.pStat b{color:#f0e2a8}
+.pBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pBtns button{padding:11px 8px;font-size:15px;min-height:44px}.pBtns .pri{grid-column:1/-1;font-size:17px}
+.pBtns .dang{color:#e7b3a3;border-color:#7a4a3c}
+.pHint{text-align:center;font-size:11px;color:#8f8a70;margin-top:8px}
+.pOpts .opt{padding:7px 0}
 .gBtns button{font-size:14px;padding:7px 16px}
 button.pri{background:#8a7d45;border-color:#d8c582;font-weight:700}
 .gBrief{background:#1a1b16;border-right:3px solid #c9b77a;border-radius:8px;padding:10px 14px;margin:10px 0;line-height:1.7;font-size:14px}
@@ -1164,6 +1177,16 @@ button.pri{background:#8a7d45;border-color:#d8c582;font-weight:700}
 #mHud .t{font-weight:800;color:#f1e3a6;font-size:14px}
 #mHud .o{font-variant-numeric:tabular-nums;margin-top:2px}
 #mHud .arr{display:inline-block;font-weight:900;color:#ffc060;font-size:16px;transition:transform .1s}
+#alertC{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);z-index:12;pointer-events:none;display:none;padding:10px 22px;border-radius:12px;font:800 22px/1.3 Heebo,system-ui,sans-serif;text-align:center;letter-spacing:.3px;
+  background:rgba(60,10,6,.82);border:2px solid #ff6a4a;color:#ffe2d8;box-shadow:0 0 28px rgba(255,70,40,.45),0 6px 20px rgba(0,0,0,.5);text-shadow:0 1px 3px #000}
+#alertC.on{display:block}#alertC.pop{animation:aPop .5s ease-out}
+#alertC.warn{background:rgba(58,44,8,.85);border-color:#f0c040;color:#fff2c8;box-shadow:0 0 24px rgba(240,190,60,.35)}
+#alertC.ok{background:rgba(14,44,16,.85);border-color:#7cd65a;color:#e2ffd6;box-shadow:0 0 20px rgba(120,214,90,.35)}
+@keyframes aPop{0%{transform:translate(-50%,-50%) scale(1.35);opacity:0}40%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+#repC{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:11;pointer-events:none;display:none;width:92px;text-align:center;color:#e6f5d8;font:700 12px Heebo,system-ui,sans-serif;text-shadow:0 1px 3px #000}
+#repC.on{display:block}#repC svg{width:72px;height:72px;transform:rotate(-90deg);filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+#repC circle{fill:rgba(10,14,8,.55);stroke-width:4.5}#repC .bg{stroke:rgba(255,255,255,.18)}#repC .fg{fill:none;stroke:#8ee06a;stroke-dasharray:119.4;stroke-dashoffset:119.4;stroke-linecap:round}
+#repC b{position:absolute;left:0;right:0;top:20px;font-size:26px}#repC span{display:block;margin-top:2px}
 #radio{position:absolute;top:78px;left:50%;transform:translateX(-50%);z-index:9;max-width:min(560px,80vw);background:rgba(18,22,14,.85);border:1px solid #49602f;color:#d6f0b8;border-radius:10px;padding:7px 14px;font-size:14px;display:none;line-height:1.5}
 #radio .who{color:#9fe870;font-weight:800}
 #rew{position:absolute;right:300px;top:40%;z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
@@ -1214,8 +1237,16 @@ const SHOP=[
 
 // ---------- radio & reward popups ----------
 const WHO={avi:'אבי (מג"ד)',shachar:'שחר (טען)'};
-let radioT=null;
-function radio(who,text,ms=4200){AUD.radio();radioEl.innerHTML=`<span class="who">${WHO[who]||who}:</span> ${MOBK(text)}`;radioEl.style.display='block';clearTimeout(radioT);radioT=setTimeout(()=>radioEl.style.display='none',ms);}
+let radioT=null,radioLock=0,radioQ=[];
+const alertEl=el('div',{id:'alertC'});document.body.appendChild(alertEl);let alertT=null;
+function ALERT(text,kind='crit',ms=2600){alertEl.className=kind;alertEl.innerHTML=text;alertEl.classList.add('on');void alertEl.offsetWidth;alertEl.classList.add('pop');clearTimeout(alertT);alertT=setTimeout(()=>alertEl.classList.remove('on','pop'),ms);}
+window.ALERT=ALERT;
+const repEl=el('div',{id:'repC'});repEl.innerHTML='<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" id="repArc"/></svg><b id="repN">6</b><span>מתקנים</span>';document.body.appendChild(repEl);
+function radio(who,text,ms=4200,crit=false){const now=performance.now();
+  if(!crit&&now<radioLock){radioQ.push([who,text,ms]);if(radioQ.length===1)setTimeout(flushRadio,radioLock-now+50);return;}
+  if(crit)radioLock=now+Math.min(ms,3200);radio0(who,text,ms);}
+function flushRadio(){const n=radioQ.shift();if(!n)return;if(performance.now()<radioLock){radioQ.unshift(n);setTimeout(flushRadio,radioLock-performance.now()+50);return;}radio0(...n);if(radioQ.length)setTimeout(flushRadio,Math.min(n[2],2400));}
+function radio0(who,text,ms=4200){AUD.radio();radioEl.innerHTML=`<span class="who">${WHO[who]||who}:</span> ${MOBK(text)}`;radioEl.style.display='block';clearTimeout(radioT);radioT=setTimeout(()=>radioEl.style.display='none',ms);}
 function float(text){const d=el('div',{},text);rewEl.appendChild(d);setTimeout(()=>d.remove(),1900);}
 
 // ---------- damage model ----------
@@ -1234,7 +1265,7 @@ resetDamage();
 const MODNAME=Object.fromEntries(MODS.map(m=>[m.id,m.n]));
 function damage(id,amt){if(id.startsWith('track')&&own('tracks'))amt*=.6;const before=st(id);hp[id]=Math.max(0,hp[id]-amt);if(M)M.damaged=true;
   const after=st(id);
-  if(after===2&&before!==2){const msg={trackL:'הזחל השמאלי נקרע! אנחנו משותקים.',trackR:'הזחל הימני נקרע! אנחנו משותקים.',engine:'המנוע מושבת!',gun:'התותח מושבת — אי אפשר לירות!',turret:'טבעת הצריח תקועה!',optics:'הכוונת מנופצת!'}[id];radio('shachar',msg+' לחץ X לתיקון שטח.');if(id==='optics'&&sightMode)toggleSight(false);}
+  if(after===2&&before!==2){const msg={trackL:'הזחל השמאלי נקרע! אנחנו משותקים.',trackR:'הזחל הימני נקרע! אנחנו משותקים.',engine:'המנוע מושבת!',gun:'התותח מושבת — אי אפשר לירות!',turret:'טבעת הצריח תקועה!',optics:'הכוונת מנופצת!'}[id];radio('shachar',msg+' לחץ X לתיקון שטח.',4200,true);ALERT('⚠ '+msg.replace(/ —.*$/,''),'crit',2800);if(id==='optics'&&sightMode)toggleSight(false);}
   else if(after===1&&before===0)radio('shachar',`${MODNAME[id]} נפגע. עדיין עובד, אבל פחות טוב.`);
   drawDmg();}
 function hurtHull(a){hull=Math.max(0,hull-a);if(M)M.damaged=true;drawDmg();
@@ -1242,7 +1273,7 @@ function hurtHull(a){hull=Math.max(0,hull-a);if(M)M.damaged=true;drawDmg();
 function startRepair(){if(rep.active)return;
   if(!MODS.some(m=>hp[m.id]<70)){radio('shachar','הכל תקין, המפקד.',2500);return;}
   if(rep.kits<=0){radio('shachar','נגמרו ערכות התיקון!');return;}
-  rep.active=true;rep.t=rep.T;AUD.repair(rep.T);rep.kits--;drawDmg();document.getElementById('repBar').style.display='block';radio('shachar',`מתקנים… (${rep.T} שניות, אי אפשר לירות בזמן הזה)`,rep.T*1000);}
+  rep.active=true;rep.t=rep.T;repEl.classList.add('on');AUD.repair(rep.T);rep.kits--;drawDmg();document.getElementById('repBar').style.display='block';radio('shachar',`מתקנים… (${rep.T} שניות, אי אפשר לירות בזמן הזה)`,rep.T*1000);}
 document.getElementById('repB').onclick=startRepair;document.getElementById('repB2').onclick=startRepair;
 const spdMul=()=>{let m=own('engine')?1.15:1;const e=st('engine');if(e===1)m*=.6;if(e===2)m*=.15;if(st('trackL')===1||st('trackR')===1)m*=.65;return m;};
 const accMul=()=>{let m=own('engine')?1.25:1;const e=st('engine');if(e===1)m*=.6;if(e===2)m*=.2;return m;};
@@ -1399,8 +1430,8 @@ function update(dt){
         if(st('trackL')<2&&st('trackR')<2)radio('shachar','בום! נתקענו בסלע. תיזהר!',2200);}
       v*=-.25;}}
   // repair
-  if(rep.active){rep.t-=dt;document.querySelector('#repBar i').style.width=(100*(1-rep.t/rep.T))+'%';
-    if(rep.t<=0){rep.active=false;for(const m of MODS)if(hp[m.id]<40)hp[m.id]=40;drawDmg();document.getElementById('repBar').style.display='none';radio('shachar','תוקן! הכל עובד, אבל לא במאה אחוז.',2600);}}
+  if(rep.active){rep.t-=dt;document.querySelector('#repBar i').style.width=(100*(1-rep.t/rep.T))+'%';{const f=Math.max(0,rep.t/rep.T);document.getElementById('repArc').style.strokeDashoffset=(119.4*f).toFixed(1);document.getElementById('repN').textContent=Math.ceil(Math.max(0,rep.t));}
+    if(rep.t<=0){rep.active=false;repEl.classList.remove('on');ALERT('✓ תוקן','ok',1600);for(const m of MODS)if(hp[m.id]<40)hp[m.id]=40;drawDmg();document.getElementById('repBar').style.display='none';radio('shachar','תוקן! הכל עובד, אבל לא במאה אחוז.',2600);}}
   // optics effect in the sight
   const os=st('optics');sightEl.classList.toggle('cr',os>=1);canvas.style.filter=sightMode&&os===1?'blur(1.3px) contrast(.92)':'';
   // targets: moving & pop-up
@@ -1418,7 +1449,7 @@ function update(dt){
 // ---------- overlays ----------
 let ovMode=null;
 const stars=n=>`<span class="stars">${'★'.repeat(n)}<span class="off">${'★'.repeat(3-n)}</span></span>`;
-function openOv(html,mode){ov.innerHTML=`<div class="gBox">${MOBK(html)}</div>`;ov.scrollTop=0;ov.classList.add('on');ovMode=mode;keys.clear();if(M&&M.active)M.paused=true;}
+function openOv(html,mode){ov.classList.toggle('pause',mode==='pause'||mode==='popts');ov.innerHTML=`<div class="gBox">${MOBK(html)}</div>`;ov.scrollTop=0;ov.classList.add('on');ovMode=mode;keys.clear();if(M&&M.active)M.paused=true;}
 function closeOv(){ov.classList.remove('on');ovMode=null;if(M)M.paused=false;canvas.focus();}
 function statsHTML(){const ri=rankIdx(save.xp),next=RANKS[ri+1];
   const pct=next?Math.round(100*(save.xp-RANKS[ri][0])/(next[0]-RANKS[ri][0])):100;
@@ -1472,8 +1503,20 @@ function showShop(){const ri=rankIdx(save.xp);
     if(save.coins<it.price)return;save.coins-=it.price;save.owned[it.id]=true;persist();
     if(it.id==='repair')rep.T=3;showShop();});
   ov.querySelector('#gBack').onclick=showBase;}
-function esc(){if(T.on)return T.back();if(ovMode==='base'&&M&&M.active)return closeOv();if(ovMode==='shop'||ovMode==='brief')return showBase();
-  if(ovMode==='base'&&!M)return closeOv();if(ovMode)return;showBase();}
+function esc(){if(T.on)return T.back();if(ovMode==='pause')return closeOv();if(ovMode==='popts')return showPause();
+  if(ovMode==='base'&&M&&M.active)return showPause();if(ovMode==='shop'||ovMode==='brief')return showBase();
+  if(ovMode==='base'&&!M)return closeOv();if(ovMode)return;if(M&&M.active)showPause();else showBase();}
+function showPause(){if(!M||!M.active)return showBase();const d=M.def,mm=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+  openOv(`<div class="pCard"><div class="gSub">הפסקה · משימה ${M.idx+1}</div><h2>${d.name}</h2>
+   <div class="pStat"><span>מטרות <b>${M.hits}/${M.need}</b></span><span>פגזים <b>${M.shots}/${M.ammo}</b></span><span>זמן <b>${mm(M.t)}</b></span></div>
+   <div class="pBtns"><button class="pri" id="pRes">▶ המשך</button><button id="pRe">↻ התחלה מחדש</button><button id="pOpt">⚙ אפשרויות</button>
+   <button id="pBase">🗺 בסיס ומשימות</button><button id="pAb" class="dang">נטישת המשימה</button><button id="pTitle" class="dang">תפריט ראשי</button></div>
+   <div class="pHint">${document.body.classList.contains('mob')?'':'Esc – המשך'}</div></div>`,'pause');
+  const b=id=>ov.querySelector('#'+id),arm=(id,f)=>{let a=false;b(id).onclick=e=>{if(!a){a=true;e.currentTarget.dataset.t=e.currentTarget.textContent;e.currentTarget.textContent='לחץ שוב לאישור';setTimeout(()=>{a=false;const x=b(id);if(x&&x.dataset.t)x.textContent=x.dataset.t;},2500);return;}f();};};
+  b('pRes').onclick=closeOv;b('pOpt').onclick=()=>{openOv(`<div class="pCard"><h2>אפשרויות</h2>${window.GOPTS?GOPTS.html():''}<div class="pBtns"><button class="pri" id="pBack">חזרה</button></div></div>`,'popts');
+    if(window.GOPTS)GOPTS.wire(ov);ov.querySelector('#pBack').onclick=showPause;};
+  b('pBase').onclick=showBase;arm('pRe',()=>startMission(M.idx));arm('pAb',()=>{M.active=false;clearObjs();M=null;freeDrive();});arm('pTitle',()=>{M.active=false;clearObjs();M=null;showTitle();});
+  setTimeout(()=>{const r=b('pRes');if(r)r.focus();},30);}
 
 // panel button + first screen
 document.getElementById('baseB').onclick=()=>showBase();
@@ -1555,7 +1598,7 @@ tEl.innerHTML=`<div class="shade"></div><div class="bar t"></div><div class="bar
  <div class="wrap"><div class="kick">מרכבה סימן 4 · מערכת ירי ממוחשבת</div><div class="pre">מבצע</div><div class="name">שן סלע</div>
   <div class="tag"><i></i><i></i><i></i>קמפיין שריון · סימולציית טנק</div><nav class="menu" id="tMenu"></nav></div>
  <div class="panel2" id="tPanel"></div>
- <div class="foot"><span>v0.12 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
+ <div class="foot"><span>v0.13 · גרסת פיתוח</span><span id="tHint">↑↓ ניווט · Enter בחירה · Esc חזרה</span></div>
  <div class="bye" id="tBye"></div><div class="fade"></div>`;
 const tMenu=tEl.querySelector('#tMenu'),tPanel=tEl.querySelector('#tPanel'),tBye=tEl.querySelector('#tBye');
 const fmtDate=ms=>{try{return new Date(ms).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})+' '+new Date(ms).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
@@ -1611,7 +1654,20 @@ function subOpts(){
   let armed=false;tPanel.querySelector('#wipe').onclick=e=>{if(!armed){armed=true;e.target.textContent='לחץ שוב לאישור';return;}
     slots=[null,null,null];lastSlot=-1;slotIdx=-1;save=fresh();writeSlots();e.target.textContent='נמחק ✓';menuHTML();};
   wireBack();}
+window.GOPTS={html:()=>`<div class="pOpts">
+   <div class="opt"><div>איכות גרפיקה</div>${seg('gfx',[['high','גבוהה'],['med','בינונית'],['low','נמוכה']])}</div>
+   <div class="opt"><div>${document.body.classList.contains('mob')?'רגישות כינון':'רגישות כינון בעכבר'}<small><span id="sensV">${OPT.sens.toFixed(1)}</span>×</small></div><input type="range" id="sensR" min="0.4" max="2.5" step="0.1" value="${OPT.sens}"></div>
+   <div class="opt"><div>עשן ירי</div>${seg('smoke',[[1,'מלא'],[0.5,'מופחת'],[0.15,'מינימלי']])}</div>
+   <div class="opt"><div>רעד מצלמה</div>${seg('shake',[[true,'פעיל'],[false,'כבוי']])}</div>
+   <div class="opt"><div>מונה פריימים</div>${seg('fps',[[true,'מוצג'],[false,'מוסתר']])}</div>
+   <div class="opt"><div>עוצמה כללית<small><span id="vV">${Math.round(OPT.vol*100)}</span>%</small></div><input type="range" data-vol="vol" min="0" max="1" step="0.05" value="${OPT.vol}"></div>
+   <div class="opt"><div>השתקה</div>${seg('mute',[[false,'קול פעיל'],[true,'מושתק']])}</div></div>`,
+ wire:root=>{root.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=sg.dataset.o;let v=b.dataset.v;
+    v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;OPT[k]=v;applyOpts();sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}));
+  root.querySelectorAll('[data-vol]').forEach(x=>x.oninput=()=>{OPT[x.dataset.vol]=+x.value;const l=root.querySelector('#vV');if(l)l.textContent=Math.round(OPT.vol*100);applyOpts();});
+  const r=root.querySelector('#sensR');if(r)r.oninput=()=>{OPT.sens=+r.value;root.querySelector('#sensV').textContent=OPT.sens.toFixed(1);applyOpts();};}};
 const VERSIONS=[
+ ['0.13','שיפורי ממשק – גל 2: תפריט הפסקה קומפקטי (המשך, התחלה מחדש, אפשרויות בתוך המשחק, בסיס, נטישה ותפריט ראשי – עם אישור לפעולות שמוחקות התקדמות); הלוח הצדדי במחשב מקופל כברירת מחדל ונקי מכלי צפייה במודל; התראה גדולה במרכז המסך כשמערכת מושבתת, והודעות קריטיות בקשר כבר לא נדרסות; הודעה כשמנסים לנסוע עם טנק משותק; טבעת התקדמות עם ספירה לאחור בזמן תיקון.'],
  ['0.12','שיפורי ממשק בעקבות ביקורת: חלונות ותפריטים תמיד נפתחים מלמעלה (לא מוסתרות כותרות או "המשימה הושלמה"); בטלפון הכוונת נקייה – זום בכפתור מענ"ק שבטבעת; המענ"ק בטלפון בגודל אמיתי בפינה הימנית העליונה, הקשה על המפה מחליפה זום; הודעות וכיתובים בטלפון בלי מקשי מקלדת; רמזי הג\'ויסטיק קריאים; המענ"ק מוסתר בתוך הכוונת; תיקון סדר הטקסט ליד הצלב (LAY… / FCS ✓).'],
  ['0.11','אפליקציית אנדרואיד (APK): המשחק כולו בתוך האפליקציה ועובד גם בלי אינטרנט, מסך מלא לרוחב, אייקון משלו. כפתור "חזור" של הטלפון פועל כמו Esc, ו"יציאה" סוגרת את האפליקציה.'],
  ['0.10.1','בקרת איכות לטלפון: כפתורי הכוונת (זום, יציאה) עברו לראש המסך כי לוח הנזק הסתיר אותם; כפתור ☰ לבסיס ולתפריט; הלוח הצדדי מוסתר בטלפון; המענ"ק קטן ולא חוסם את הג\'ויסטיק; תפריט הבסיס ושאר החלונות נגללים כראוי כשהם גבוהים מהמסך; רמזי הג\'ויסטיק נעלמים אחרי שימוש ראשון; מסך הפתיחה מציג את הדגם שנבחר.'],
